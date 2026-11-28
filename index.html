@@ -139,7 +139,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .lrow2{display:flex;gap:8px;align-items:center;margin-bottom:8px}.lrow2 .in{flex:1}
 .cam{cursor:pointer;font-size:20px;padding:6px 8px;border-radius:10px;background:var(--soft);line-height:1}.thw{position:relative;display:inline-flex}.thw .lx.sm{position:absolute;top:-8px;inset-inline-end:-8px;width:22px;height:22px;font-size:11px;padding:0}
 img.th{width:44px;height:44px;object-fit:cover;border-radius:8px;background:var(--soft);vertical-align:middle;margin-inline-end:8px;cursor:zoom-in;flex:none}
-.lst.bad{background:#fde8e8;color:#b42318}.ln.na{opacity:.7;text-decoration:line-through}.prow.done,.prow.done:first-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center;opacity:.9}.prow.done .pname{flex:1;display:flex;align-items:center}.nab{color:#b42318}.prb{color:#1f6f43}
+.lst.bad{background:#fde8e8;color:#b42318}.ln.na{opacity:.7;text-decoration:line-through}.prow.done,.prow.done:first-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center;opacity:.9}.prow.done .pname{flex:1;display:flex;align-items:center}.nab{color:#b42318}
+.lb{position:fixed;inset:0;z-index:90;background:#041131;display:none;overflow:auto}.lb.on{display:block}.lbw{min-height:100%;display:grid;place-items:center;padding:56px 10px 20px;color:#fff}.lbw img{max-width:100%;height:auto;border-radius:8px;background:#fff}.lbx{position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px}.prb{color:#1f6f43}
 .lnote{width:100%;margin:-2px 0 10px;font-size:14px;min-height:38px;background:var(--orbg)}.phint{display:block;color:var(--mut);font-size:12px;margin:-2px 0 8px}.pname small.lnt{display:block;color:var(--orink);font-weight:600}.plist img.th{width:44px;height:44px}
 .pmk{cursor:pointer}.pmk:hover{color:var(--orink)}.pmenu{padding:2px 0 8px}.pmenu .btn.wa{margin:0;min-height:40px;padding:8px 14px}
 .pord{padding:6px 0 4px;border-top:2px solid var(--line)}.pord:first-child{border-top:0;padding-top:0}
@@ -200,6 +201,7 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 <main id="main"></main>
 <div><div class="scrim" id="scrim"></div><aside class="sheet" id="sheet" aria-modal="true" role="dialog"></aside></div>
 <div class="toast" id="toast"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true"></div>
 <div class="gate" id="gate"><button class="lang" id="gLang" type="button">عربي</button><form id="loginForm"><img src="icon-192.png" alt="El-Badrawy Pharmacy logo"><h1 id="gT">El-Badrawy OrderDesk</h1><p id="gS">Sign in to continue</p><input class="in" id="lEmail" type="email" autocomplete="username" placeholder="Email" required dir="ltr"><input class="in" id="lPass" type="password" autocomplete="current-password" placeholder="Password" required dir="ltr"><div class="err" id="lErr"></div><button class="btn p" id="lBtn">Sign in</button></form></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
@@ -550,6 +552,10 @@ new MutationObserver(()=>fillThumbs()).observe(document.body,{childList:true,sub
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.8)};im.onerror=rej;im.src=u})}
 async function upPhoto(i,file){if(!cur)return;readSheet();const l=cur.lines[i];if(!l)return;toast(t('upIng'));
  try{const blob=await shrink(file);const path=`${cur.id}/${l.id}-${Date.now().toString(36)}.jpg`;const{error}=await sb.storage.from('items').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;imgCache[path]=URL.createObjectURL(blob);if(cur){const L=cur.lines.find(x=>x.id===l.id);if(L)L.img=path;drawSheet();toast(t('upOk'))}}catch(err){console.warn(err);toast(t('upErr'))}}
+async function openLb(path){if(!path)return;const lb=$('#lb');lb.innerHTML=`<div class="lbw"><span>…</span></div><button class="x lbx" aria-label="Close">✕</button>`;lb.classList.add('on');
+ let u=imgCache[path];if(!u){try{const{data}=await sb.storage.from('items').createSignedUrl(path,3600*12);if(data?.signedUrl)u=imgCache[path]=data.signedUrl}catch(_){}}
+ if(!lb.classList.contains('on'))return;lb.querySelector('.lbw').innerHTML=u?`<img src="${esc(u)}" alt="">`:`<span>${t('tNet')}</span>`}
+function closeLb(){const lb=$('#lb');lb.classList.remove('on');lb.innerHTML=''}
 let sugg=null,suggN=-1;
 function itemSuggestions(){if(suggN!==orders.length){const m={};orders.forEach(o=>o.lines.forEach(l=>{const k=(l.name||'').trim();if(k)m[k]=(m[k]||0)+1}));sugg=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,400).map(([k])=>`<option value="${esc(k)}">`).join('');suggN=orders.length}return sugg}
 function histBlock(o){if(!okPhone(o.phone))return'';const h=orders.filter(x=>x.phone===o.phone&&x.id!==o.id).sort((a,b)=>b.createdAt-a.createdAt);if(!h.length)return'';
@@ -624,13 +630,14 @@ function saveListItem(k){
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
+ if(e.target.closest('#lb')){closeLb();return}
+ const im=e.target.closest('img.th');if(im){e.preventDefault();e.stopPropagation();return openLb(im.dataset.img)}
  const pmk=e.target.closest('[data-pm]');if(pmk){pmOpen=pmOpen===pmk.dataset.pm?'':pmk.dataset.pm;render();return}
  const nr=e.target.closest('a[data-nr]');
  if(nr&&cur){readSheet();cur.nrAt=now();const c=structuredClone(cur);delete c._orig;delete c._err;await saveOrder(c);cur.nrAt=c.nrAt;if(cur._orig)cur._orig.nrAt=c.nrAt;drawSheet();return}
  const na=e.target.closest('a[data-notify]');
  if(na&&cur){readSheet();cur.notifiedAt=now();const c=structuredClone(cur);delete c._orig;delete c._err;await saveOrder(c);cur.notifiedAt=c.notifiedAt;if(cur._orig)cur._orig.notifiedAt=c.notifiedAt;drawSheet();return}
  const pw=e.target.closest('a[data-pwa]');if(pw){setTimeout(()=>markNotified(pw.dataset.pwa),300);return}
- const im=e.target.closest('img.th');if(im&&imgCache[im.dataset.img]){e.preventDefault();e.stopPropagation();window.open(imgCache[im.dataset.img],'_blank');return}
  const b=e.target.closest('button,tr.click');if(!b)return;
  if(b.dataset.pna){const i=+b.dataset.pi;return editLine(b.dataset.pna,i,l=>{l.na=now();l.pr=null;l.co='';l.ord=null;l.nt=null})}
  if(b.dataset.ppr){const i=+b.dataset.pi;return editLine(b.dataset.ppr,i,(l,o)=>{const T=now();l.pr=T;l.nt=T;l.na=null;l.co='';l.ord=null;if(allPr(o)&&!o.status){o.status='priceOnly';o.doneAt=T;o.dispatchedBy=who()}})}
@@ -684,6 +691,7 @@ document.addEventListener('click',async e=>{
 });
 $('#scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#lb').classList.contains('on')){closeLb();return}
  if(e.key==='Escape'&&cur)closeSheet();
  if(e.key==='Enter'&&e.target.matches('.addrow input')){e.preventDefault();saveListItem(e.target.id.split('_')[1])}
 });
