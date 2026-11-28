@@ -132,6 +132,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .tag.sel{outline:2px solid var(--or)}.tag .tn{border:0;background:none;padding:0;font:inherit;width:auto;height:auto;color:inherit;border-radius:0}
 .addrow{flex-wrap:wrap}.addrow .in{min-width:140px}
 .hotlane{background:var(--orbg)}
+.srow{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.srow.off{opacity:.6}
+.sinfo small{display:block;color:var(--mut);font-size:12px}.sact{display:flex;gap:6px;flex-wrap:wrap}.chip.del{color:var(--hot)}
+.srow .addrow{flex-basis:100%}
 .pill.ok{background:#1f8a4c;color:#fff}.pill.w{background:var(--hot);color:#fff}
 .btn.wa{display:block;text-align:center;text-decoration:none;background:#1f8a4c;color:#fff;margin:-4px 0 16px}
 .pl{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:var(--soft);border:0;border-radius:10px;padding:9px 12px;margin-top:6px;font-family:var(--f);font-weight:600}
@@ -190,7 +193,7 @@ const T={
 en:{purchasing:'Purchasing',pT:'Order from each supplier',pS:'Items not yet ordered, grouped by supplier. Copy the list, send it to the rep, then mark it ordered.',noCo:'No supplier chosen yet',toOrder:'To order',waitingFor:'Ordered — waiting',copyList:'📋 Copy list',sendWa:'Send on WhatsApp',markOrd:'✓ Mark ordered',tCopied:'Copied',tMarked:'Marked as ordered',nothingToOrder:'Nothing waiting to be ordered.',ordMsg:(co,br)=>`Order — Khaled El-Badrawy Pharmacies, ${br} branch\nSupplier: ${co}`,lnOrd:'Ordered',lnNot:'Not ordered',
  notify:'📲 Notify customer on WhatsApp',notified:'Notified',notNotified:'Not notified',tplT:'Customer message',tplS:'Opens in WhatsApp when you notify a customer. {items} = the items, {branch} = the branch.',dN2:'Avg arrival→notify (h)',
  fDue:'Follow-up date',eDue:'Pick the date to follow up',dueToday:'Due today',dueOn:d=>`Due ${d}`,kDue:'Postponed — due now',
- addedBy:'Added by',dispBy:'Dispatched by',hist:n=>`Previous orders (${n})`,
+ addedBy:'Added by',dispBy:'Dispatched by',stT:'Staff',stS:'Accounts that can sign in to the app. Only you see this.',stName:'Name',stEmail:'Email',stPass:'Password (6+ characters)',stAdd:'+ Add staff member',stLast:'Last sign-in',stNever:'Never signed in',stOff:'Disabled',stYou:'You',stNewPw:'New password',stSetPw:'Change password',stSave:'Save',stOffB:'Disable',stOnB:'Enable',stDel:'Delete',stSure:'Tap again to delete',stLoading:'Loading staff…',stOk:'Done',stNeed:'Write email and a 6+ character password',stRename:'Rename',hist:n=>`Previous orders (${n})`,
  exp:'⬇ Export to Excel',tExp:'Exported',wk:'Weekly summary',wkS:'Last 7 days compared with the 7 days before.',wkCopy:'📋 Copy summary',wkNow:'This week',wkPrev:'Week before',w1:'Orders taken',w2:'Fully dispatched',w3:'Cancelled / returned',w4:'Avg arrival→dispatch (h)',w5:'Avg arrival→notify (h)',w6:'Open now',w7:'Overdue now (late from supplier + late going out + postponed due)',
  tplDef:'Hello from Khaled El-Badrawy Pharmacies 🌿 Your order ({items}) has arrived at our {branch} branch and is ready. Would you like it delivered, or will you pick it up?',brand:'Khaled El-Badrawy Pharmacies',app:'OrderDesk',newO:'+ New order',other:'عربي',board:'Board',orders:'Orders',doctors:'Doctors',insights:'Insights',settings:'Settings',
  st_full:'Dispatched — full',st_partial:'Dispatched — partial',st_other:'Given to another customer',st_pickup:'Customer will pick up',st_emergency:'Emergency — will collect',st_noreplyWa:'No reply on WhatsApp',st_noreplyAll:'No reply — WhatsApp & call',st_postponed:'Postponed by customer',st_travel:'After customer returns from travel',st_shelved:'Shelved to stock',st_cancelled:'Cancelled',st_returned:'Returned to supplier',
@@ -217,7 +220,7 @@ en:{purchasing:'Purchasing',pT:'Order from each supplier',pS:'Items not yet orde
 ar:{purchasing:'المشتريات',pT:'اطلب من كل شركة',pS:'الأصناف اللي لسه ماتطلبتش متجمعة حسب الشركة. انسخ الليستة وابعتها للمندوب، وبعدين علّم إنها اتطلبت.',noCo:'لسه من غير شركة',toOrder:'محتاج يتطلب',waitingFor:'اتطلب ومستني',copyList:'📋 انسخ الليستة',sendWa:'ابعت واتساب',markOrd:'✓ اتطلب',tCopied:'اتنسخت',tMarked:'اتعلّم إنه اتطلب',nothingToOrder:'مفيش حاجة محتاجة تتطلب.',ordMsg:(co,br)=>`طلبية صيدليات خالد البدراوي — فرع ${br}\nللشركة: ${co}`,lnOrd:'اتطلب',lnNot:'لسه ماتطلبش',
  notify:'📲 بلّغ العميل على واتساب',notified:'اتبلّغ',notNotified:'لسه ماتبلّغش',tplT:'رسالة العميل',tplS:'بتفتح في الواتساب لما تبلّغ العميل. {items} = الأصناف، {branch} = الفرع.',dN2:'متوسط وصول←تبليغ (س)',
  fDue:'ميعاد المتابعة',eDue:'اختار ميعاد المتابعة',dueToday:'ميعاده النهارده',dueOn:d=>`ميعاده ${d}`,kDue:'مؤجل ميعاده جه',
- addedBy:'ضافه',dispBy:'خرّجه',hist:n=>`أوردراته اللي فاتت (${n})`,
+ addedBy:'ضافه',dispBy:'خرّجه',stT:'الموظفين',stS:'الحسابات اللي تقدر تدخل الأبليكيشن. إنت بس اللي شايف الجزء ده.',stName:'الاسم',stEmail:'الإيميل',stPass:'الباسورد (6 حروف أو أرقام على الأقل)',stAdd:'+ ضيف موظف',stLast:'آخر دخول',stNever:'لسه مادخلش',stOff:'موقوف',stYou:'إنت',stNewPw:'باسورد جديد',stSetPw:'غيّر الباسورد',stSave:'حفظ',stOffB:'إيقاف',stOnB:'تفعيل',stDel:'مسح',stSure:'دوس تاني للتأكيد',stLoading:'بيحمّل الموظفين…',stOk:'تم',stNeed:'اكتب الإيميل وباسورد 6 حروف على الأقل',stRename:'تعديل الاسم',hist:n=>`أوردراته اللي فاتت (${n})`,
  exp:'⬇ تصدير Excel',tExp:'اتصدّر',wk:'ملخص الأسبوع',wkS:'آخر 7 أيام مقارنة بالـ 7 اللي قبلهم.',wkCopy:'📋 انسخ الملخص',wkNow:'الأسبوع ده',wkPrev:'اللي قبله',w1:'أوردرات اتطلبت',w2:'خرجت كامل',w3:'ملغي / مرتجع',w4:'متوسط وصول←خروج (س)',w5:'متوسط وصول←تبليغ (س)',w6:'مفتوحة دلوقتي',w7:'متأخرة دلوقتي (من الشركة + في الخروج + مؤجل ميعاده جه)',
  tplDef:'أهلاً بحضرتك 🌿 معاك صيدليات خالد البدراوي. طلبك ({items}) وصل فرع {branch} وجاهز. تحب نبعتهولك دليفري ولا هتعدّي تستلمه؟',brand:'صيدليات خالد البدراوي',app:'متابعة الأوردرات',newO:'+ أوردر جديد',other:'English',board:'اللوحة',orders:'الأوردرات',doctors:'الدكاترة',insights:'التحليلات',settings:'الإعدادات',
  st_full:'خرج كامل',st_partial:'خرج جزئي',st_other:'خرج لعميل آخر',st_pickup:'العميل هيعدّي يستلم',st_emergency:'ظرف طارئ وهيستلم',st_noreplyWa:'مش بيرد واتس',st_noreplyAll:'مش بيرد واتس ولا اتصال',st_postponed:'العميل أجّل الأوردر',st_travel:'لما يرجع من السفر',st_shelved:'اترصّ',st_cancelled:'ملغي',st_returned:'مرتجع للشركة',
@@ -262,7 +265,7 @@ const LANES=['waiting','arrived','pickup','partial','postponed','noreply'];
 const VIEWS=['board','purchasing','orders','doctors','insights','settings'];
 
 /* ---------- state ---------- */
-let S=structuredClone(DEF),orders=[],sb=null,me=null,isOwner=false,instEvt=null,view='board',branch=null,editItem=null;
+let S=structuredClone(DEF),orders=[],sb=null,me=null,isOwner=false,myName='',staff=null,staffErr='',pwFor=null,instEvt=null,view='board',branch=null,editItem=null;
 let oFilter={q:'',st:'open'},dFilter={m:new Date().toISOString().slice(0,7),p:'all'};
 try{view=localStorage.getItem('od_view')||'board';branch=localStorage.getItem('od_branch')}catch(e){}
 if(!VIEWS.includes(view))view='board';
@@ -272,7 +275,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function normOrder(o){if(!Array.isArray(o.lines))o.lines=[{id:uid(),name:o.items||'',co:o.company||'',at:o.arrivedAt||null}];return o}
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dueNow=o=>ST[o.status]?.k==='postponed'&&o.due&&o.due<=todayStr();
-const who=()=>(me?.email||'').split('@')[0];
+const who=()=>myName||(me?.email||'').split('@')[0];
 const allArr=o=>o.lines.length>0&&o.lines.every(l=>l.at);
 const nArr=o=>o.lines.filter(l=>l.at).length;
 const arrAt=o=>allArr(o)?Math.max(...o.lines.map(l=>l.at)):null;
@@ -331,12 +334,11 @@ function vBoard(){
  const open=inBranch().filter(isOpen);
  const today=inBranch().filter(o=>o.doneAt&&new Date(o.doneAt).toDateString()===new Date().toDateString()&&o.status==='full').length;
  const lateSup=open.filter(o=>kind(o)==='waiting'&&late(o)).length,lateOut=open.filter(o=>kind(o)==='arrived'&&late(o)).length;
- const welcome=!inBranch().length?`<section class="welcome"><img src="${LOGO}" alt=""><div><h2>${t('wT')}</h2><p>${t('wP')}</p></div><button class="newbtn" data-act="new">${t('wB')}</button></section>`:'';
  const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
  const kp=`<div class="kpis">${K(open.length,t('kOpen'))}${K(lateSup,t('kLateSup')(S.alertHours),lateSup?'hot':'')}${K(open.filter(o=>kind(o)==='arrived').length,t('kArr'),'or')}${K(lateOut,t('kLateOut')(S.waitMinutes),lateOut?'hot':'')}${K(due,t('kDue'),due?'hot':'')}${K(today,t('kToday'))}</div>`;
  const lanes=LANES.map(L=>{const list=open.filter(o=>kind(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
   return `<section class="lane ${L==='arrived'?'hotlane':''}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
- return welcome+kp+`<div class="board">${lanes}</div>`;
+ return kp+`<div class="board">${lanes}</div>`;
 }
 function vOrders(){
  const q=oFilter.q.trim().toLowerCase();
@@ -422,6 +424,18 @@ function listEditor(key,title,sub){
  return `<div class="card"><h2>${t(title)}</h2><p class="sub">${t(sub)}${isOwner?' '+t('tapEdit'):''}</p><div class="tags">${S[key].map(v=>`<span class="tag ${ed&&ed.id===v.id?'sel':''}">${isOwner?`<button class="tn" data-ed="${key}:${esc(v.id)}">${esc(nm(v))}</button><button data-rm="${key}:${esc(v.id)}" aria-label="${t('remove')} ${esc(nm(v))}">✕</button>`:`<span class="tn">${esc(nm(v))}</span>`}</span>`).join('')}</div>
  ${isOwner?`<div class="addrow"><input class="in" id="en_${key}" placeholder="${t('enN')}" dir="ltr" value="${esc(ed?.en||'')}"><input class="in" id="ar_${key}" placeholder="${t('arN')}" dir="rtl" value="${esc(ed?.ar||'')}"><button class="btn g" data-add="${key}">${t(ed?'upd':'add')}</button></div>`:''}</div>`;
 }
+async function staffApi(body){const {data,error}=await sb.functions.invoke('staff',{body});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(_){}throw new Error(m)}return data}
+async function loadStaff(){try{staff=(await staffApi({action:'list'})).users.sort((a,b)=>(b.role==='owner')-(a.role==='owner')||String(a.name||a.email).localeCompare(String(b.name||b.email)));staffErr=''}catch(e){staffErr=e.message}if(view==='settings'&&!cur)render()}
+function staffCard(){
+ if(!isOwner)return'';
+ if(staff===null&&!staffErr){loadStaff();return `<div class="card"><h2>${t('stT')}</h2><p class="sub">${t('stLoading')}</p></div>`}
+ const rows=(staff||[]).map(u=>{const self=u.id===me?.id;return `<div class="srow ${u.disabled?'off':''}"><div class="sinfo"><b dir="auto">${esc(u.name||u.email.split('@')[0])}</b>${self?` <span class="pill">${t('stYou')}</span>`:''}${u.role==='owner'?` <span class="pill m">${t('owner')}</span>`:''}${u.disabled?` <span class="pill u">${t('stOff')}</span>`:''}<small dir="ltr">${esc(u.email)}</small><small>${t('stLast')}: ${u.last_sign_in_at?fmtDT(Date.parse(u.last_sign_in_at)):t('stNever')}</small></div>
+ <div class="sact"><button class="chip" data-spw="${esc(u.id)}">${t('stSetPw')}</button><button class="chip" data-sren="${esc(u.id)}">${t('stRename')}</button>${self?'':`<button class="chip" data-soff="${esc(u.id)}" data-on="${u.disabled?0:1}">${t(u.disabled?'stOnB':'stOffB')}</button><button class="chip del" data-sdel="${esc(u.id)}">${t('stDel')}</button>`}</div>
+ ${pwFor===u.id?`<div class="addrow" style="margin-top:8px"><input class="in" id="spwIn" type="text" dir="ltr" placeholder="${t('stNewPw')}" autocomplete="off"><button class="btn g" data-spwsave="${esc(u.id)}">${t('stSave')}</button></div>`:''}</div>`}).join('');
+ return `<div class="card" style="grid-column:1/-1"><h2>${t('stT')}</h2><p class="sub">${t('stS')}</p>${staffErr?`<p class="sub" style="color:var(--hot)">${esc(staffErr)}</p>`:''}${rows}
+ <div class="addrow" style="margin-top:12px"><input class="in" id="stN" placeholder="${t('stName')}" dir="auto"><input class="in" id="stE" type="email" placeholder="${t('stEmail')}" dir="ltr" autocomplete="off"><input class="in" id="stP" type="text" placeholder="${t('stPass')}" dir="ltr" autocomplete="off"><button class="btn p" data-act="staffadd" style="flex:none">${t('stAdd')}</button></div></div>`;
+}
+async function staffDo(body,btn){if(btn)btn.disabled=true;try{await staffApi(body);toast(t('stOk'));pwFor=null;await loadStaff()}catch(e){toast(e.message);if(btn)btn.disabled=false}}
 function vSettings(){
  const dis=isOwner?'':'disabled';
  return `<div class="grid2"><div class="card"><h2>${t('sAl')}</h2><p class="sub">${t('sAlS')}</p>
@@ -430,6 +444,7 @@ function vSettings(){
  ${isOwner?'':`<p class="sub">${t('ownerOnly')}</p>`}</div>
  <div class="card"><h2>${t('tplT')}</h2><p class="sub">${t('tplS')}</p><textarea class="in" id="sTpl" rows="4" dir="auto" style="width:100%" ${dis}>${esc(S.tpl||t('tplDef'))}</textarea></div>
  <div class="card"><h2>${t('acct')}</h2><p class="sub">${t('signedAs')} <b dir="ltr">${esc(me?.email)}</b> · ${t(isOwner?'owner':'staff')}</p><div class="row">${instEvt?`<button class="btn p" data-act="install">${t('install')}</button>`:''}<button class="btn g" data-act="signout">${t('signout')}</button></div><p class="sub" style="margin-top:10px">${t('installHint')}</p></div>
+ ${staffCard()}
  ${listEditor('branches','sBr','sBrS')}${listEditor('doctors','sDoc','sDocS')}${listEditor('companies','sCo','sCoS')}${listEditor('reasons','sRe','sReS')}</div>`;
 }
 
@@ -545,6 +560,12 @@ document.addEventListener('click',async e=>{
  if(b.dataset.ed){const[k,id]=b.dataset.ed.split(/:(.+)/);editItem=editItem&&editItem.id===id?null:{k,id};render();$('#en_'+k)?.focus();return}
  if(b.dataset.rm){const[k,id]=b.dataset.rm.split(/:(.+)/);if(S[k].length<2)return toast(t('keepOne'));S[k]=S[k].filter(x=>x.id!==id);if(editItem?.id===id)editItem=null;saveSettings();return}
  if(b.dataset.add)return saveListItem(b.dataset.add);
+ if(b.dataset.act==='staffadd'){const name=$('#stN').value.trim(),email=$('#stE').value.trim(),password=$('#stP').value;if(!email||password.length<6)return toast(t('stNeed'));return staffDo({action:'create',name,email,password},b)}
+ if(b.dataset.spw){pwFor=pwFor===b.dataset.spw?null:b.dataset.spw;render();$('#spwIn')?.focus();return}
+ if(b.dataset.spwsave){const pw=$('#spwIn').value;if(pw.length<6)return toast(t('stNeed'));return staffDo({action:'password',id:b.dataset.spwsave,password:pw},b)}
+ if(b.dataset.sren){const u=staff.find(x=>x.id===b.dataset.sren);const n=prompt(t('stName'),u?.name||'');if(n!==null)return staffDo({action:'rename',id:u.id,name:n},b);return}
+ if(b.dataset.soff)return staffDo({action:'disable',id:b.dataset.soff,on:b.dataset.on==='1'},b);
+ if(b.dataset.sdel){if(b.dataset.sure)return staffDo({action:'delete',id:b.dataset.sdel},b);b.dataset.sure=1;b.textContent=t('stSure');return}
 });
 $('#scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{
@@ -575,9 +596,9 @@ async function loadAll(){
  const [st,os,pr]=await Promise.all([
   sb.from('settings').select('data').eq('id',1).maybeSingle(),
   sb.from('orders').select('id,data').or(`open.eq.true,updated_at.gte.${since}`).limit(10000),
-  sb.from('profiles').select('role').eq('id',me.id).maybeSingle()]);
+  sb.from('profiles').select('role,name').eq('id',me.id).maybeSingle()]);
  if(os.error){note(t('nFail'));return}
- S=mergeSettings(st.data?.data);orders=os.data.map(fromRow);isOwner=pr.data?.role==='owner';note('');if(!cur)render();
+ S=mergeSettings(st.data?.data);orders=os.data.map(fromRow);isOwner=pr.data?.role==='owner';myName=pr.data?.name||'';note('');if(!cur)render();
  if(live)return;
  live=sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{
    if(p.eventType==='DELETE')orders=orders.filter(o=>o.id!==p.old.id);
