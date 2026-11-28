@@ -357,8 +357,9 @@ function ticket(o){
   <span class="meta">${o.status?`<span>${esc(stL(o.status))}</span>`:''}${o.missing?`<span dir="auto">· ${t('missing')}: ${esc(o.missing)}</span>`:''}${o.wa==='complaints'?`<span>· ${t('compl')}</span>`:''}</span>
  </button>`;
 }
+const deadNA=o=>!o.status&&allNA(o)&&o.more!==true;
 function vBoard(){
- const open=inBranch().filter(isOpen);
+ const open=inBranch().filter(isOpen).filter(o=>!deadNA(o));
  const today=inBranch().filter(o=>o.doneAt&&new Date(o.doneAt).toDateString()===new Date().toDateString()&&o.status==='full').length;
  const lateSup=open.filter(o=>kind(o)==='waiting'&&late(o)).length,lateOut=open.filter(o=>kind(o)==='arrived'&&late(o)).length;
  const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
@@ -401,7 +402,7 @@ function vPurch(){
  ${coDL()}`;
 }
 async function editLine(oid,i,f){const o=structuredClone(orders.find(x=>x.id===oid));if(!o)return;const l=o.lines[i];if(!l)return;f(l,o);await saveOrder(o);render()}
-async function markNotified(oid){const o=structuredClone(orders.find(x=>x.id===oid));if(!o)return;const T=now();o.lines.forEach(l=>{if(handled(l)&&!l.nt)l.nt=T});await saveOrder(o);render()}
+async function markNotified(oid){const o=structuredClone(orders.find(x=>x.id===oid));if(!o)return;const T=now();o.lines.forEach(l=>{if(handled(l)&&!l.nt)l.nt=T});if(deadNA(o)){o.status='cancelled';if(S.reasons.some(r=>r.id==='oos'))o.reason='oos';o.doneAt=T;o.dispatchedBy=who()}await saveOrder(o);render()}
 let arrOff=new Set();
 function arrGroups(){const g={};inBranch().filter(isOpen).forEach(o=>o.lines.forEach((l,i)=>{if(l.ord&&!l.at&&!l.na&&(l.name||l.img)){const c=l.co||'';(g[c]=g[c]||[]).push({o,l,i})}}));return Object.entries(g).sort((a,b)=>Math.min(...a[1].map(x=>x.l.ord))-Math.min(...b[1].map(x=>x.l.ord)))}
 function vArr(){
