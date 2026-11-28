@@ -386,7 +386,7 @@ const thumb=l=>l.img?`<img class="th" data-img="${esc(l.img)}" alt="">`:'';
 function custMsg(o){const cn=l=>l.name||t('photoC'),ord=o.lines.filter(l=>l.ord&&!l.na&&!l.at).map(cn),na=o.lines.filter(l=>l.na).map(cn),br=lab('branches',o.branch),f=(tp,x)=>tp.replace(/\{items\}/g,x.join('، ')).replace(/\{branch\}/g,br);
  return [ord.length?f(S.tplOrd||t('tplOrdDef'),ord):'',na.length?f(S.tplNA||t('tplNADef'),na):''].filter(Boolean).join('\n\n')}
 const readyOrders=()=>purchOrders().filter(o=>!o.lines.some(pend));
-const allMsgs=()=>readyOrders().map(o=>`${o.phone} : ${o.lines.filter(l=>l.name||l.img).map(l=>l.name||t('photoW')).join('، ')}`).join('\n');
+const allMsgs=()=>readyOrders().map(o=>`${o.phone} : ${o.lines.filter(l=>l.name||l.img).map(l=>(l.na?'❌ ':'✅ ')+(l.name||t('photoW'))).join('، ')}`).join('\n');
 function vPurch(){
  const L=purchOrders(),RD=readyOrders(),P=L.filter(o=>o.lines.some(pend));
  const brTag=o=>branch==='all'?` · ${esc(lab('branches',o.branch))}`:'';
@@ -396,7 +396,7 @@ function vPurch(){
  :`<div class="prow done"><span class="pname" dir="auto">${thumb(l)}${esc(l.name||'')}</span><span class="lst ${l.na?'bad':l.at?'ok':'w'}">${l.na?'❌ '+t('lsNA'):l.at?t('lsArr'):'⏳ '+esc(lab('companies',l.co))}</span>${l.at?'':`<button class="chip sm" data-pundo="${esc(o.id)}" data-pi="${i}" aria-label="${t('undo')}">↩</button>`}</div>`).join('')}</div>`).join('')}</div>`:`<div class="card"><div class="empty">${t('pNone')}</div></div>`}
  ${RD.length?`<div class="card"><div class="row"><h2 style="flex:1">${t('rdyH')(RD.length)}</h2></div><p class="sub">${t('rdyS')}</p>
  <div class="row" style="margin-bottom:10px"><button class="btn p" style="flex:1" data-act="cpall">${t('cpAll')(RD.length)}</button><button class="btn g" data-act="doneall">${t('doneAll')}</button></div>
- ${RD.map(o=>`<div class="rdy"><b dir="ltr">${esc(o.phone)}</b><span class="ritems">${o.lines.filter(l=>l.name||l.img).map(l=>{const i=o.lines.indexOf(l);return `<span class="ri ${l.na?'na':''}" dir="auto">${l.na?'❌':'⏳'} ${esc(l.name||t('photoW'))}${l.at?'':`<button class="ux" data-pundo="${esc(o.id)}" data-pi="${i}" aria-label="${t('undo')}">↩</button>`}</span>`}).join('')}</span></div>`).join('')}</div>`:''}
+ ${RD.map(o=>`<div class="rdy"><b dir="ltr">${esc(o.phone)}</b><span class="ritems">${o.lines.filter(l=>l.name||l.img).map(l=>{const i=o.lines.indexOf(l);return `<span class="ri ${l.na?'na':''}" dir="auto">${l.na?'❌':'✅'} ${esc(l.name||t('photoW'))}${l.at?'':`<button class="ux" data-pundo="${esc(o.id)}" data-pi="${i}" aria-label="${t('undo')}">↩</button>`}</span>`}).join('')}</span></div>`).join('')}</div>`:''}
  ${coDL()}`;
 }
 async function editLine(oid,i,f){const o=structuredClone(orders.find(x=>x.id===oid));if(!o)return;const l=o.lines[i];if(!l)return;f(l,o);await saveOrder(o);render()}
