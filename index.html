@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صيدليات خالد البدراوي</title>
+<meta name="theme-color" content="#041131">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="البدراوي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, fast counter tool for a busy pharmacy shift — legible, zero fuss, in the pharmacy's own brand.
+   IDEA: the dispensing rail — every customer order is a ticket clipped to a lane until it leaves the counter.
+   PICTURE: the live board of ticket lanes, ages ticking, overdue tickets turning red.
+   COLOUR and TYPE: El-Badrawy navy #041131 field, brand orange #f39a22 accent ("arrived"), white counter, signal red for overdue; Archivo/Inter in English, Cairo in Arabic.
+   LAYOUT: navy top bar with the round logo + tabs (bottom bar on phone), board first, a slide-in order sheet for every edit; mirrors fully in Arabic. */
+:root{color-scheme:light;
+--bg:#f5f6f9;--card:#fff;--ink:#0b1630;--mut:#5a6478;
+--line:#e1e4ec;--navy:#041131;--or:#f39a22;--orink:#b86a00;--pri:#041131;--onpri:#fff;
+--hot:#d93b3b;--hotbg:#fdecec;--orbg:#fff1dc;--soft:#eceff5;
+--f:Inter,system-ui,sans-serif;--fh:Archivo,Inter,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#070d1c;--card:#111a30;--ink:#e8ecf5;--mut:#95a0b8;--line:#223050;--orink:#f6b04f;--pri:#f39a22;--onpri:#041131;--hot:#ff6b6b;--hotbg:#3a1717;--orbg:#3a2a10;--soft:#18223b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#070d1c;--card:#111a30;--ink:#e8ecf5;--mut:#95a0b8;--line:#223050;--orink:#f6b04f;--pri:#f39a22;--onpri:#041131;--hot:#ff6b6b;--hotbg:#3a1717;--orbg:#3a2a10;--soft:#18223b}
+:root[lang=ar]{--f:Cairo,system-ui,sans-serif;--fh:Cairo,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);overflow-x:clip}
+h1,h2,h3,button,.tab,label,th{font-family:var(--fh)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding:12px max(4vw,16px) 0;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--or)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}
+.brand img{width:46px;height:46px;border-radius:50%;flex:none;background:#fff}
+.brand b{display:block;font:800 19px/1.05 var(--fh);letter-spacing:-.01em}.brand small{display:block;color:var(--or);font:700 12px/1.2 var(--fh)}
+.sel{background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:7px 10px;color:#fff;font-weight:600;min-height:40px}
+.sel option{color:#000}
+.lang{background:none;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;min-height:40px}
+.sp{flex:1}
+.newbtn{background:var(--or);color:var(--navy);border:0;border-radius:10px;padding:10px 16px;font-weight:800;min-height:44px}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+.tab{background:none;border:0;color:rgba(255,255,255,.7);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap;min-height:44px}
+.tab[aria-selected=true]{color:#fff;border-color:#fff}
+.note{padding:8px max(4vw,16px);font-size:13px;background:var(--orbg);color:var(--ink)}
+.note:empty{display:none}
+main{padding:18px max(4vw,16px) 100px;max-width:1500px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:800 30px/1.1 Archivo,sans-serif}.kpi span{color:var(--mut);font-size:13px}
+.kpi.hot b{color:var(--hot)}.kpi.or b{color:var(--orink)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.lane{background:var(--soft);border-radius:14px;padding:10px;scroll-snap-align:start;min-height:320px}
+.lane h3{margin:2px 4px 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.lane h3 i{font-style:normal;background:var(--card);border-radius:20px;padding:1px 9px;font-size:13px}
+.lane p.hint{color:var(--mut);font-size:12px;margin:-6px 4px 10px}
+.tk{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;padding-inline-start:16px;margin-bottom:8px;position:relative;font-family:var(--f)}
+.tk::before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:4px;border-start-end-radius:4px;border-end-end-radius:4px;background:var(--navy)}
+:root[data-theme=dark] .tk::before{background:#5b6b95}
+.tk.arr::before{background:var(--or)}.tk.late{border-color:var(--hot);background:var(--hotbg)}.tk.late::before{background:var(--hot)}
+.tk .it{display:block;font-weight:600;font-size:15px;margin:2px 0 6px;overflow-wrap:anywhere}
+.tk .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.age{font:700 13px Archivo,sans-serif;white-space:nowrap;float:right}[dir=rtl] .age{float:left}
+.late .age{color:var(--hot)}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.u{background:var(--hot);color:#fff}.pill.m{background:var(--or);color:var(--navy)}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:30px 8px;border:1.5px dashed var(--line);border-radius:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.in{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:18px}.card .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:700;font-size:12px;color:var(--mut);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.hb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 40px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.hb div.t{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.hb div.t i{display:block;height:100%;background:var(--or);border-radius:6px}
+.hb b{text-align:end}
+.trend{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid var(--line);padding-top:10px}
+.trend div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%}
+.trend i{flex:1;background:var(--pri);border-radius:2px 2px 0 0;min-height:1px}.trend i+i{background:var(--or)}
+:root[data-theme=dark] .trend i:first-child{background:#5b6b95}
+.legend{font-size:12px;color:var(--mut);display:flex;gap:14px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+.scrim{position:fixed;inset:0;background:rgba(4,17,49,.45);z-index:40;display:none}
+.sheet{position:fixed;top:0;inset-inline-end:0;bottom:0;width:min(520px,100%);background:var(--bg);z-index:41;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+[dir=rtl] .sheet{transform:translateX(-105%)}
+.open .scrim{display:block}.open .sheet{transform:none!important}
+.sh-h{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--or)}
+.sh-h h2{margin:0;font-size:18px;flex:1}
+.x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;width:44px;height:44px;font-size:20px}
+.sh-b{padding:16px 18px;overflow-y:auto;flex:1}
+.f{margin-bottom:14px}.f>label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.f .in{width:100%}.f small{color:var(--mut);font-size:12px}.f small.err{color:var(--hot);font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;color:var(--mut)}
+.steps div b{display:block;color:var(--ink);font-size:13px}
+.steps div.on{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.qb{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-weight:700;min-height:48px;font-size:14px}
+.qb.pri{background:var(--or);color:var(--navy);border-color:var(--or)}
+.sh-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--card)}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;min-height:48px}
+.btn.p{background:var(--pri);color:var(--onpri);flex:1}.btn.g{background:var(--soft)}.btn.d{background:none;color:var(--hot)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{background:var(--soft);border-radius:20px;padding:4px 6px;padding-inline-start:12px;font-size:14px;display:flex;gap:4px;align-items:center}
+.tag button{border:0;background:none;color:var(--mut);width:28px;height:28px;border-radius:50%}
+.addrow{display:flex;gap:8px}.addrow .in{flex:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;border-bottom:3px solid var(--or)}
+.toast.on{opacity:1}
+.welcome{background:var(--navy);color:#fff;border-radius:16px;padding:22px;margin-bottom:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-inline-start:6px solid var(--or)}
+.welcome img{width:84px;height:84px;border-radius:50%;background:#fff}
+.welcome h2{margin:0 0 6px;font-size:26px;line-height:1.15}.welcome p{margin:0;opacity:.85;max-width:62ch}
+.lines{display:block;margin:4px 0 6px}
+.ln{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.ln em{font-style:normal;font-weight:400;color:var(--mut);font-size:12px}.ln.ok{color:var(--orink)}
+.lrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.lrow>.in{width:100%;margin-bottom:6px}.lsub{display:flex;gap:6px;align-items:center}.lsub select{flex:1}
+.lsub .chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--navy)}
+.lx{border:0;background:none;color:var(--hot);width:40px;height:40px;font-size:16px;border-radius:8px}
+.addl{width:100%;border-style:dashed}
+.f.bad .in,.f.bad .seg .chip{border-color:var(--hot)}.f.bad>label{color:var(--hot)}
+.tag.sel{outline:2px solid var(--or)}.tag .tn{border:0;background:none;padding:0;font:inherit;width:auto;height:auto;color:inherit;border-radius:0}
+.addrow{flex-wrap:wrap}.addrow .in{min-width:140px}
+.hotlane{background:var(--orbg)}
+.pill.ok{background:#1f8a4c;color:#fff}.pill.w{background:var(--hot);color:#fff}
+.btn.wa{display:block;text-align:center;text-decoration:none;background:#1f8a4c;color:#fff;margin:-4px 0 16px}
+.pl{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:var(--soft);border:0;border-radius:10px;padding:9px 12px;margin-top:6px;font-family:var(--f);font-weight:600}
+.pl small{color:var(--mut);font-weight:400;white-space:nowrap}.pl.late{background:var(--hotbg)}.pl.late small{color:var(--hot)}
+a.chip{text-decoration:none;color:inherit;display:inline-flex;align-items:center}.chip.on{background:var(--or);border-color:var(--or);color:var(--navy)}
+p.by{font-size:13px;color:var(--mut);margin:0 0 10px}
+details.hist{margin:6px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:32px;display:flex;align-items:center}
+@media(max-width:700px){.tab{padding:12px 2px;font-size:12px}.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}}
+.hide{display:none!important}
+.top{padding-top:max(12px,env(safe-area-inset-top))}
+.gate{position:fixed;inset:0;z-index:80;background:var(--navy);display:grid;place-items:center;padding:24px}
+.gate form{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 22px;width:min(380px,100%);border-top:5px solid var(--or)}
+.gate img{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto 10px}
+.gate h1{text-align:center;margin:0 0 2px;font-size:22px}.gate p{text-align:center;color:var(--mut);margin:0 0 18px;font-size:14px}
+.gate .in{width:100%;margin-bottom:10px}.gate .btn{width:100%}.gate .err{color:var(--hot);font-size:13px;min-height:18px;text-align:center;margin:4px 0}
+.gate .lang{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px}
+@media(max-width:700px){
+ .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--navy);margin:0;padding:0 4px env(safe-area-inset-bottom);justify-content:space-around;z-index:30;border-top:3px solid var(--or)}
+ .tab{border-bottom:0;margin:0;padding:12px 6px;font-size:13px}.tab[aria-selected=true]{color:var(--or)}
+ .top{padding-bottom:12px}.board{grid-auto-columns:86%}
+ .brand img{width:40px;height:40px}.brand b{font-size:17px}
+ .welcome{grid-template-columns:1fr}.welcome img{width:64px;height:64px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="row">
+  <div class="brand"><img id="logoImg" src="icon-192.png" alt="El-Badrawy Pharmacy logo"><div><b id="bName">El-Badrawy</b><small id="bSub">OrderDesk</small></div></div>
+  <select class="sel" id="branch" aria-label="Branch"></select>
+  <span class="sp"></span>
+  <button class="lang" id="langBtn">عربي</button>
+  <button class="newbtn" id="newBtn">+ New order</button>
+ </div>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<div class="note" id="note"></div>
+<main id="main"></main>
+<div><div class="scrim" id="scrim"></div><aside class="sheet" id="sheet" aria-modal="true" role="dialog"></aside></div>
+<div class="toast" id="toast"></div>
+<div class="gate" id="gate"><button class="lang" id="gLang" type="button">عربي</button><form id="loginForm"><img src="icon-192.png" alt="El-Badrawy Pharmacy logo"><h1 id="gT">El-Badrawy OrderDesk</h1><p id="gS">Sign in to continue</p><input class="in" id="lEmail" type="email" autocomplete="username" placeholder="Email" required dir="ltr"><input class="in" id="lPass" type="password" autocomplete="current-password" placeholder="Password" required dir="ltr"><div class="err" id="lErr"></div><button class="btn p" id="lBtn">Sign in</button></form></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+{
+const $=s=>document.querySelector(s);const LOGO='icon-192.png';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=36e5,now=()=>Date.now();
+
+/* ---------- language ---------- */
+const T={
+en:{purchasing:'Purchasing',pT:'Order from each supplier',pS:'Items not yet ordered, grouped by supplier. Copy the list, send it to the rep, then mark it ordered.',noCo:'No supplier chosen yet',toOrder:'To order',waitingFor:'Ordered — waiting',copyList:'📋 Copy list',sendWa:'Send on WhatsApp',markOrd:'✓ Mark ordered',tCopied:'Copied',tMarked:'Marked as ordered',nothingToOrder:'Nothing waiting to be ordered.',ordMsg:(co,br)=>`Order — Khaled El-Badrawy Pharmacies, ${br} branch\nSupplier: ${co}`,lnOrd:'Ordered',lnNot:'Not ordered',
+ notify:'📲 Notify customer on WhatsApp',notified:'Notified',notNotified:'Not notified',tplT:'Customer message',tplS:'Opens in WhatsApp when you notify a customer. {items} = the items, {branch} = the branch.',dN2:'Avg arrival→notify (h)',
+ fDue:'Follow-up date',eDue:'Pick the date to follow up',dueToday:'Due today',dueOn:d=>`Due ${d}`,kDue:'Postponed — due now',
+ addedBy:'Added by',dispBy:'Dispatched by',hist:n=>`Previous orders (${n})`,
+ exp:'⬇ Export to Excel',tExp:'Exported',wk:'Weekly summary',wkS:'Last 7 days compared with the 7 days before.',wkCopy:'📋 Copy summary',wkNow:'This week',wkPrev:'Week before',w1:'Orders taken',w2:'Fully dispatched',w3:'Cancelled / returned',w4:'Avg arrival→dispatch (h)',w5:'Avg arrival→notify (h)',w6:'Open now',w7:'Overdue now (late from supplier + late going out + postponed due)',
+ tplDef:'Hello from Khaled El-Badrawy Pharmacies 🌿 Your order ({items}) has arrived at our {branch} branch and is ready. Would you like it delivered, or will you pick it up?',brand:'Khaled El-Badrawy Pharmacies',app:'OrderDesk',newO:'+ New order',other:'عربي',board:'Board',orders:'Orders',doctors:'Doctors',insights:'Insights',settings:'Settings',
+ st_full:'Dispatched — full',st_partial:'Dispatched — partial',st_other:'Given to another customer',st_pickup:'Customer will pick up',st_emergency:'Emergency — will collect',st_noreplyWa:'No reply on WhatsApp',st_noreplyAll:'No reply — WhatsApp & call',st_postponed:'Postponed by customer',st_travel:'After customer returns from travel',st_shelved:'Shelved to stock',st_cancelled:'Cancelled',st_returned:'Returned to supplier',
+ l_waiting:'Waiting for supplier',h_waiting:'Ordered, not everything has arrived',l_arrived:'Arrived — get it out fast!',h_arrived:'Everything is here: notify and dispatch',l_pickup:'Customer will pick up',h_pickup:'Customer said they’ll come',l_partial:'Partial — chase missing',h_partial:'Complete the missing item',l_postponed:'Postponed',h_postponed:'Check the agreed date',l_noreply:'No reply',h_noreply:'Try again or cancel',
+ wT:'Your order desk is ready.',wP:'Every customer order that has to come from a supplier lives here as a ticket, moving from “waiting” to “arrived” to “dispatched”. Tickets turn red when they wait too long.',wB:'+ Add the first order',
+ kOpen:'Open orders',kLateSup:h=>`Late arriving from the supplier (over ${h} hours)`,kLateOut:m=>`Arrived but late going out (over ${m} minutes)`,kArr:'Arrived, not dispatched',kToday:'Dispatched today',nothing:'Nothing here',urgent:'Urgent',more:'More to order',repeat:'Repeat',noSup:'no supplier yet',missing:'missing',compl:'Complaints line',prog:(a,n)=>`${a}/${n} arrived`,
+ search:'Search phone, item, supplier, doctor…',fOpen:'Open',fDone:'Finished',fAll:'All',cOrdered:'Ordered',cPhone:'Phone',cItems:'Items',cSup:'Suppliers',cStatus:'Status',cDoc:'Doctor',cAge:'Age',openSt:'Open',noMatch:'No orders match.',noYet:'No orders yet — tap “New order” to add the first one.',
+ allTime:'All time',month:'Whole month',p1:'Days 1–10',p2:'Days 11–20',p3:'Days 21–end',
+ dT:'Doctor performance',dS:'Counted by dispatch date. Orders/hour = full dispatches ÷ hours from arrival to dispatch (shown once the total reaches 1 hour).',dFull:'Full',dPart:'Partial',dOth:'To other cust.',dPct:'Full %',dR2A:'Avg order→arrival (h)',dA2D:'Avg arrival→dispatch (h)',dOph:'Orders/hr',dRank:'Rank',dNone:'No dispatched orders in this period yet.',
+ iTrend:'Last 30 days',iTrendS:'Orders taken vs. fully dispatched per day (not filtered).',iOrd:'Ordered',iDis:'Dispatched',iLost:'Why orders are lost',iLostS:'Cancelled + returned, by reason (period filter).',iMiss:'Most-missing items',iMissS:'From partial dispatches (period filter).',iSup:'Supplier speed',iSupS:'Average hours from order to arrival per item, fastest first (all time).',iAvg:'Avg h',iCnt:'Items',iNoArr:'No arrivals recorded yet',iRep:'Repeat customers',iRepS:'Phones with more than one order (all time).',iHealth:'Data health',iHealthS:'Things the team forgot to fill in.',noData:'No data yet',
+ h1:'Dispatched without a doctor',h2:'Partial without missing item',h3:'Cancelled / returned without reason',h4:'Open orders past their time limit',
+ sAl:'Alerts',sAlS:'When tickets turn red on the board.',sAH:'Order waiting for supplier longer than (hours)',sWM:'Arrived but not dispatched longer than (minutes)',
+ sBr:'Branches',sBrS:'Each branch keeps its own orders. Switch at the top.',sDoc:'Doctors',sDocS:'Who dispatches orders.',sCo:'Suppliers',sCoS:'Distribution companies you order from.',sRe:'Cancellation reasons',sReS:'Required when an order is cancelled or returned.',
+ add:'Add',upd:'Update',enN:'English name',arN:'Arabic name',tapEdit:'Tap a name to edit it.',remove:'Remove',needName:'Write at least one name',
+ nOrder:'New order',order:'Order',stOrd:'Ordered',stArr:'All arrived',stCl:'Closed',qAll:'✓ Everything arrived',qNo:'No reply',qCan:'Cancel',
+ fPhone:'Customer phone',repTxt:n=>`Repeat customer — ${n} other order${n>1?'s':''} in this branch.`,wa:'Open WhatsApp chat ↗',
+ fLines:'Items & suppliers',itPh:'Item, e.g. 2× Lyxora cream',addLine:'+ Another item',lnArr:'✓ Arrived',lnWait:'Not yet',rmLine:'Remove item',
+ prio:'Priority',normal:'Normal',moreQ:'More of this order still to place?',no:'No',yes:'Yes',waL:'WhatsApp line',main:'Main',complaints:'Complaints',
+ notOrd:'Supplier — not ordered yet',fSt:'Order status',openNo:'Open — no outcome yet',fDoc:'Dispatched by',chDoc:'Choose doctor',fMiss:'Missing item(s)',fRe:'Reason',chRe:'Choose reason',notes:'Notes',del:'Delete',sure:'Tap again to delete',cancel:'Cancel',addO:'Add order',save:'Save',
+ ePhone:'A valid mobile is required: 11 digits starting with 010, 011, 012 or 015.',eMore:'Choose Yes or No.',eItems:'Write at least one item.',eDoc:'Who dispatched it?',eMiss:'Which item is missing?',eRe:'Pick a reason',eFix:'Fix the highlighted fields',
+ tAdded:'Order added',tSaved:'Saved',tDel:'Deleted',tArr:'Marked as arrived',tFill:'Fill in the highlighted field, then Save',keepOne:'Keep at least one',
+ nLoad:'Loading orders…',nFail:'Orders couldn’t be loaded — reopen the app.',tNet:'Couldn’t save — check your connection',tOwner:'Only the owner can do this',tSet:'Couldn’t save settings',
+ gS:'Sign in to continue',email:'Email',pass:'Password',signin:'Sign in',badLogin:'Wrong email or password',acct:'Account',signedAs:'Signed in as',owner:'Owner',staff:'Staff',signout:'Sign out',ownerOnly:'Only the owner can edit these lists.',noCfg:'App not configured yet — config.js is missing the Supabase keys.',install:'Install on this device',installHint:'On iPhone: Share → Add to Home Screen.'},
+ar:{purchasing:'المشتريات',pT:'اطلب من كل شركة',pS:'الأصناف اللي لسه ماتطلبتش متجمعة حسب الشركة. انسخ الليستة وابعتها للمندوب، وبعدين علّم إنها اتطلبت.',noCo:'لسه من غير شركة',toOrder:'محتاج يتطلب',waitingFor:'اتطلب ومستني',copyList:'📋 انسخ الليستة',sendWa:'ابعت واتساب',markOrd:'✓ اتطلب',tCopied:'اتنسخت',tMarked:'اتعلّم إنه اتطلب',nothingToOrder:'مفيش حاجة محتاجة تتطلب.',ordMsg:(co,br)=>`طلبية صيدليات خالد البدراوي — فرع ${br}\nللشركة: ${co}`,lnOrd:'اتطلب',lnNot:'لسه ماتطلبش',
+ notify:'📲 بلّغ العميل على واتساب',notified:'اتبلّغ',notNotified:'لسه ماتبلّغش',tplT:'رسالة العميل',tplS:'بتفتح في الواتساب لما تبلّغ العميل. {items} = الأصناف، {branch} = الفرع.',dN2:'متوسط وصول←تبليغ (س)',
+ fDue:'ميعاد المتابعة',eDue:'اختار ميعاد المتابعة',dueToday:'ميعاده النهارده',dueOn:d=>`ميعاده ${d}`,kDue:'مؤجل ميعاده جه',
+ addedBy:'ضافه',dispBy:'خرّجه',hist:n=>`أوردراته اللي فاتت (${n})`,
+ exp:'⬇ تصدير Excel',tExp:'اتصدّر',wk:'ملخص الأسبوع',wkS:'آخر 7 أيام مقارنة بالـ 7 اللي قبلهم.',wkCopy:'📋 انسخ الملخص',wkNow:'الأسبوع ده',wkPrev:'اللي قبله',w1:'أوردرات اتطلبت',w2:'خرجت كامل',w3:'ملغي / مرتجع',w4:'متوسط وصول←خروج (س)',w5:'متوسط وصول←تبليغ (س)',w6:'مفتوحة دلوقتي',w7:'متأخرة دلوقتي (من الشركة + في الخروج + مؤجل ميعاده جه)',
+ tplDef:'أهلاً بحضرتك 🌿 معاك صيدليات خالد البدراوي. طلبك ({items}) وصل فرع {branch} وجاهز. تحب نبعتهولك دليفري ولا هتعدّي تستلمه؟',brand:'صيدليات خالد البدراوي',app:'متابعة الأوردرات',newO:'+ أوردر جديد',other:'English',board:'اللوحة',orders:'الأوردرات',doctors:'الدكاترة',insights:'التحليلات',settings:'الإعدادات',
+ st_full:'خرج كامل',st_partial:'خرج جزئي',st_other:'خرج لعميل آخر',st_pickup:'العميل هيعدّي يستلم',st_emergency:'ظرف طارئ وهيستلم',st_noreplyWa:'مش بيرد واتس',st_noreplyAll:'مش بيرد واتس ولا اتصال',st_postponed:'العميل أجّل الأوردر',st_travel:'لما يرجع من السفر',st_shelved:'اترصّ',st_cancelled:'ملغي',st_returned:'مرتجع للشركة',
+ l_waiting:'مستني الشركة',h_waiting:'اتطلب ولسه مش كل الأصناف وصلت',l_arrived:'وصل — يلا طلّعوا الأوردر بسرعة',h_arrived:'كل الأصناف وصلت: بلّغ العميل وخرّج',l_pickup:'العميل هيعدّي يستلم',h_pickup:'العميل قال هيعدّي',l_partial:'جزئي — كمّل الناقص',h_partial:'هات الصنف الناقص',l_postponed:'مؤجل',h_postponed:'راجع الميعاد المتفق عليه',l_noreply:'مش بيرد',h_noreply:'حاول تاني أو الغي',
+ wT:'لوحة الأوردرات جاهزة.',wP:'كل أوردر عميل محتاج يتطلب من الشركة بيبقى كارت هنا، بيتنقل من "مستني" لـ "وصل" لـ "خرج". الكارت بيقلب أحمر لو استنى أكتر من اللازم.',wB:'+ ضيف أول أوردر',
+ kOpen:'أوردرات مفتوحة',kLateSup:h=>`متأخرة في الوصول من الشركة (أكتر من ${h} ساعة)`,kLateOut:m=>`وصلت ومتأخرة في الخروج (أكتر من ${m} دقيقة)`,kArr:'وصلت ولسه ماخرجتش',kToday:'خرجت النهارده',nothing:'مفيش حاجة هنا',urgent:'مستعجل',more:'فيه باقي أوردر',repeat:'متكرر',noSup:'لسه ماتطلبش',missing:'ناقص',compl:'واتس الشكاوى',prog:(a,n)=>`وصل ${a} من ${n}`,
+ search:'دوّر بالرقم أو الصنف أو الشركة أو الدكتور…',fOpen:'مفتوحة',fDone:'خلصت',fAll:'الكل',cOrdered:'اتطلب',cPhone:'الموبايل',cItems:'الأصناف',cSup:'الشركات',cStatus:'الحالة',cDoc:'الدكتور',cAge:'العمر',openSt:'مفتوح',noMatch:'مفيش أوردرات مطابقة.',noYet:'لسه مفيش أوردرات — دوس "أوردر جديد" وضيف أول واحد.',
+ allTime:'كل الفترات',month:'الشهر كله',p1:'يوم 1–10',p2:'يوم 11–20',p3:'يوم 21–آخره',
+ dT:'أداء الدكاترة',dS:'محسوبة بتاريخ الخروج. أوردر/ساعة = الخروج الكامل ÷ الساعات من الوصول للخروج (بيظهر لما المجموع يوصل ساعة).',dFull:'كامل',dPart:'جزئي',dOth:'لعميل آخر',dPct:'% الكامل',dR2A:'متوسط طلب←وصول (س)',dA2D:'متوسط وصول←خروج (س)',dOph:'أوردر/ساعة',dRank:'الترتيب',dNone:'مفيش أوردرات خرجت في الفترة دي.',
+ iTrend:'آخر 30 يوم',iTrendS:'الأوردرات اللي اتطلبت مقابل اللي خرجت كامل كل يوم (من غير فلتر).',iOrd:'اتطلب',iDis:'خرج',iLost:'ليه بنخسر أوردرات',iLostS:'الملغي + المرتجع حسب السبب (فلتر الفترة).',iMiss:'أكتر الأصناف الناقصة',iMissS:'من الخروج الجزئي (فلتر الفترة).',iSup:'سرعة الشركات',iSupS:'متوسط الساعات من الطلب لوصول كل صنف، الأسرع الأول (كل الفترات).',iAvg:'متوسط س',iCnt:'أصناف',iNoArr:'لسه مفيش وصول متسجل',iRep:'العملاء المتكررين',iRepS:'أرقام ليها أكتر من أوردر (كل الفترات).',iHealth:'جودة الداتا',iHealthS:'حاجات الفريق نسي يكتبها.',noData:'لسه مفيش داتا',
+ h1:'خرج من غير دكتور',h2:'جزئي من غير الصنف الناقص',h3:'ملغي / مرتجع من غير سبب',h4:'أوردرات مفتوحة عدّت الوقت المسموح',
+ sAl:'التنبيهات',sAlS:'إمتى الكارت يقلب أحمر.',sAH:'أوردر مستني الشركة أكتر من (ساعات)',sWM:'وصل ولسه ماخرجش أكتر من (دقايق)',
+ sBr:'الفروع',sBrS:'كل فرع ليه أوردراته. بدّل من فوق.',sDoc:'الدكاترة',sDocS:'اللي بيخرّجوا الأوردرات.',sCo:'الشركات',sCoS:'شركات التوزيع اللي بتطلب منها.',sRe:'أسباب الإلغاء',sReS:'لازم تتكتب لما الأوردر يتلغي أو يرتجع.',
+ add:'ضيف',upd:'تعديل',enN:'الاسم بالإنجليزي',arN:'الاسم بالعربي',tapEdit:'دوس على أي اسم عشان تعدّله.',remove:'شيل',needName:'اكتب اسم واحد على الأقل',
+ nOrder:'أوردر جديد',order:'أوردر',stOrd:'اتطلب',stArr:'كله وصل',stCl:'اتقفل',qAll:'✓ كل الأصناف وصلت',qNo:'مش بيرد',qCan:'إلغاء',
+ fPhone:'موبايل العميل',repTxt:n=>`عميل متكرر — ليه ${n} أوردر تاني في الفرع ده.`,wa:'افتح شات واتساب ↗',
+ fLines:'الأصناف والشركات',itPh:'الصنف، مثال: ٢ ليكسورا كريم',addLine:'+ صنف تاني',lnArr:'✓ وصل',lnWait:'لسه',rmLine:'شيل الصنف',
+ prio:'الأولوية',normal:'عادي',moreQ:'فيه باقي أوردر لسه هيتطلب؟',no:'لا',yes:'أه',waL:'رقم الواتس',main:'الرئيسي',complaints:'الشكاوى',
+ notOrd:'الشركة — لسه ماتطلبش',fSt:'حالة الأوردر',openNo:'مفتوح — لسه مفيش نتيجة',fDoc:'الدكتور اللي خرّجه',chDoc:'اختار الدكتور',fMiss:'الصنف الناقص',fRe:'السبب',chRe:'اختار السبب',notes:'ملاحظات',del:'مسح',sure:'دوس تاني للتأكيد',cancel:'رجوع',addO:'ضيف الأوردر',save:'حفظ',
+ ePhone:'لازم رقم موبايل صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.',eMore:'اختار أه أو لا.',eItems:'اكتب صنف واحد على الأقل.',eDoc:'مين خرّجه؟',eMiss:'إيه الصنف الناقص؟',eRe:'اختار السبب',eFix:'كمّل الخانات اللي باللون الأحمر',
+ tAdded:'الأوردر اتضاف',tSaved:'اتحفظ',tDel:'اتمسح',tArr:'اتسجل إنه وصل',tFill:'كمّل الخانة المطلوبة وبعدين احفظ',keepOne:'لازم يفضل واحد على الأقل',
+ nLoad:'بيحمّل الأوردرات…',nFail:'الأوردرات ماتحمّلتش — افتح الأبليكشن تاني.',tNet:'ماتحفظش — اتأكد من النت',tOwner:'صاحب الصيدلية بس اللي يعمل كده',tSet:'الإعدادات ماتحفظتش',
+ gS:'سجّل دخول عشان تكمّل',email:'الإيميل',pass:'الباسورد',signin:'دخول',badLogin:'الإيميل أو الباسورد غلط',acct:'الحساب',signedAs:'داخل بـ',owner:'صاحب الصيدلية',staff:'موظف',signout:'خروج',ownerOnly:'صاحب الصيدلية بس اللي يعدّل القوايم دي.',noCfg:'الأبليكشن لسه متظبطش — مفاتيح Supabase مش موجودة في config.js.',install:'ثبّته على الجهاز ده',installHint:'على الآيفون: مشاركة ← إضافة إلى الشاشة الرئيسية.'}};
+let lang='ar';try{lang=localStorage.getItem('od_lang')||'ar'}catch(e){}
+const t=k=>T[lang][k]??T.en[k]??k;
+
+/* ---------- status + lists ---------- */
+const ST={full:{k:'done',needDoc:1},partial:{k:'partial',needDoc:1,needMiss:1},other:{k:'done',needDoc:1},pickup:{k:'pickup'},emergency:{k:'pickup'},noreplyWa:{k:'noreply'},noreplyAll:{k:'noreply'},postponed:{k:'postponed'},travel:{k:'postponed'},shelved:{k:'done'},cancelled:{k:'done',needReason:1},returned:{k:'done',needReason:1}};
+const stL=k=>k?t('st_'+k):t('openSt');
+const L2=(id,en,ar)=>({id,en,ar});
+const DEF={alertHours:18,waitMinutes:300,tpl:'',
+ branches:[L2('faisal','Faisal','فيصل'),L2('hadayek','Hadayek El-Ahram','حدايق الأهرام')],
+ doctors:[L2('amr','Dr. Amr Samir','د. عمرو سمير'),L2('halim','Dr. Halim','د. حليم'),L2('abdelrahman','Dr. Abdelrahman','د. عبد الرحمن'),L2('menna','Dr. Menna','د. منة'),L2('zeina','Dr. Zeina','د. زينة'),L2('essam','Dr. Essam','د. عصام'),L2('fatma','Dr. Fatma','د. فاطمة')],
+ companies:[L2('a2z','A2Z','A2Z'),L2('aqsa','Al-Aqsa','الأقصى'),L2('baraka','Al-Baraka','البركة'),L2('hamd','Al-Hamd','الحمد'),L2('horreya','Al-Horreya','الحرية'),L2('mohamadeya','Al-Mohamadeya','المحمدية'),L2('qaswaa','Al-Qaswaa','القصواء'),L2('rayan','Al-Rayan','الريان'),L2('zahraa','Al-Zahraa','الزهراء'),L2('arkan','Arkan','أركان'),L2('giza','El-Giza','الجيزة'),L2('menisy','El-Menisy','المنيسي'),L2('tahrir','El-Tahrir','التحرير'),L2('enaya','Enaya','عناية'),L2('helga','Helga','هيلجا'),L2('helgarom','Helga El-Roumany','هيلجا الروماني'),L2('ibnsina','Ibn Sina','ابن سينا'),L2('lin','Lin Store','لين ستور'),L2('matrix','Matrix','ماتركس'),L2('neosidra','Neo Sidra','نيوسيدرا'),L2('newexp','New Express','نيو إكسبريس'),L2('overseas','Overseas','أوفرسيز'),L2('roma','Roma Pharma','روما فارما'),L2('team','Team Pharma','تيم فارما')],
+ reasons:[L2('late_sup','Supplier delivery delayed','تأخير وصول الصنف من الشركة'),L2('late_us','We were late notifying the customer','اتأخرنا في تبليغ العميل بوصول الصنف'),L2('oos','Item out of stock','صنف ناقص'),L2('mind','Customer changed mind','العميل غيّر رأيه'),L2('price','Price','السعر'),L2('noreply','No reply','مفيش رد'),L2('zone','Out of delivery zone','خارج النطاق'),L2('strip','Wanted strip, not full box','عاوزه بالشريط مش علبة'),L2('rx','Doctor changed treatment','الدكتور غيّر العلاج'),L2('elsewhere','Bought elsewhere before arrival','اشتراه من برّه قبل وصول الشركة'),L2('vanished','Ordered then disappeared (2+ days no reply)','العميل طلب واختفى (مبيردش أكتر من يومين)'),L2('travel','Customer travelled','العميل سافر')]};
+const LISTS=['branches','doctors','companies','reasons'];
+const nm=it=>it?(lang==='ar'?(it.ar||it.en):(it.en||it.ar)):'';
+const lab=(list,id)=>id?(nm(S[list].find(x=>x.id===id))||id):'';
+const normList=a=>(a||[]).map(x=>typeof x==='string'?{id:x,en:x,ar:x}:x);
+function mergeSettings(d){const o={...structuredClone(DEF),...(d||{})};LISTS.forEach(k=>o[k]=normList(o[k]));return o}
+const LANES=['waiting','arrived','pickup','partial','postponed','noreply'];
+const VIEWS=['board','purchasing','orders','doctors','insights','settings'];
+
+/* ---------- state ---------- */
+let S=structuredClone(DEF),orders=[],sb=null,me=null,isOwner=false,instEvt=null,view='board',branch=null,editItem=null;
+let oFilter={q:'',st:'open'},dFilter={m:new Date().toISOString().slice(0,7),p:'all'};
+try{view=localStorage.getItem('od_view')||'board';branch=localStorage.getItem('od_branch')}catch(e){}
+if(!VIEWS.includes(view))view='board';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- order helpers ---------- */
+function normOrder(o){if(!Array.isArray(o.lines))o.lines=[{id:uid(),name:o.items||'',co:o.company||'',at:o.arrivedAt||null}];return o}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dueNow=o=>ST[o.status]?.k==='postponed'&&o.due&&o.due<=todayStr();
+const who=()=>(me?.email||'').split('@')[0];
+const allArr=o=>o.lines.length>0&&o.lines.every(l=>l.at);
+const nArr=o=>o.lines.filter(l=>l.at).length;
+const arrAt=o=>allArr(o)?Math.max(...o.lines.map(l=>l.at)):null;
+const kind=o=>o.status?ST[o.status]?.k||'done':(allArr(o)?'arrived':'waiting');
+const isOpen=o=>kind(o)!=='done';
+const ageH=o=>(now()-o.createdAt)/H;
+const fmtAge=h=>{const u=lang==='ar'?['د','س','ي']:['m','h','d'];return h<1?Math.max(1,Math.round(h*60))+u[0]:h<48?h.toFixed(h<10?1:0)+u[1]:Math.round(h/24)+u[2]};
+const late=o=>{const k=kind(o);if(k==='waiting')return ageH(o)>S.alertHours;if(k==='arrived')return(now()-arrAt(o))/6e4>S.waitMinutes;return dueNow(o)};
+const fmtDT=x=>x?new Date(x).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const inBranch=()=>orders.filter(o=>o.branch===branch);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f1=v=>v==null?'—':v.toFixed(1);
+const normPhone=p=>String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^20(?=1\d{9}$)/,'0');
+const okPhone=p=>/^01[0125]\d{8}$/.test(p);
+const itemsTxt=o=>o.lines.map(l=>l.name).filter(Boolean).join('، ');
+const supTxt=o=>[...new Set(o.lines.map(l=>lab('companies',l.co)).filter(Boolean))].join('، ');
+const repeatCount=p=>p?inBranch().filter(o=>o.phone===p).length:0;
+
+/* ---------- data ---------- */
+const toRow=o=>({id:o.id,branch:o.branch,open:isOpen(o),data:o,updated_at:new Date(o.updatedAt).toISOString()});
+async function saveOrder(o){
+ o=structuredClone(o);delete o._new;delete o._orig;delete o._err;delete o._hist;o.updatedAt=now();
+ const i=orders.findIndex(x=>x.id===o.id);i<0?orders.push(o):orders[i]=o;render();
+ const {error}=await sb.from('orders').upsert(toRow(o));if(error){console.warn(error);toast(t('tNet'))}
+}
+async function delOrder(id){
+ const {error}=await sb.from('orders').delete().eq('id',id);
+ if(error){toast(t('tOwner'));return}orders=orders.filter(o=>o.id!==id);render();toast(t('tDel'));
+}
+async function saveSettings(){
+ render();const {error}=await sb.from('settings').upsert({id:1,data:S});if(error)toast(t(isOwner?'tSet':'tOwner'));
+}
+function note(s){$('#note').textContent=s||''}
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2000)}
+
+/* ---------- views ---------- */
+function render(){
+ const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';
+ $('#bName').textContent=t('brand');$('#bSub').textContent=t('app');$('#langBtn').textContent=t('other');$('#newBtn').textContent=t('newO');
+ if(!S.branches.some(b=>b.id===branch))branch=S.branches[0]?.id;
+ $('#branch').innerHTML=S.branches.map(b=>`<option value="${esc(b.id)}" ${b.id===branch?'selected':''}>${esc(nm(b))}</option>`).join('');
+ $('#tabs').innerHTML=VIEWS.map(v=>`<button class="tab" data-v="${v}" role="tab" aria-selected="${v===view}">${t(v)}</button>`).join('');
+ $('#main').innerHTML=({board:vBoard,purchasing:vPurch,orders:vOrders,doctors:vDoctors,insights:vInsights,settings:vSettings})[view]();
+}
+function ticket(o){
+ const k=kind(o),L=late(o),rc=repeatCount(o.phone),multi=o.lines.length>1;
+ const lines=o.lines.map(l=>`<span class="ln ${l.at?'ok':''}" dir="auto">${l.at?'✓ ':l.ord?'⏳ ':''}${esc(l.name)} <em>· ${esc(lab('companies',l.co)||t('noSup'))}</em></span>`).join('');
+ return `<button class="tk ${k==='arrived'?'arr':''} ${L?'late':''}" data-open="${esc(o.id)}">
+  <span class="age">${fmtAge(ageH(o))}</span>
+  <span class="meta"><b style="color:var(--ink)" dir="ltr">${esc(o.phone)}</b>${o.urgent?`<span class="pill u">${t('urgent')}</span>`:''}${o.more?`<span class="pill m">${t('more')}</span>`:''}${rc>1?`<span class="pill">${t('repeat')} ×${rc}</span>`:''}${multi&&k==='waiting'?`<span class="pill">${t('prog')(nArr(o),o.lines.length)}</span>`:''}${k==='arrived'?(o.notifiedAt?`<span class="pill ok">✓ ${t('notified')}</span>`:`<span class="pill w">${t('notNotified')}</span>`):''}${k==='postponed'&&o.due?`<span class="pill ${dueNow(o)?'u':''}">${dueNow(o)?t('dueToday'):t('dueOn')(o.due)}</span>`:''}</span>
+  <span class="lines">${lines}</span>
+  <span class="meta">${o.status?`<span>${esc(stL(o.status))}</span>`:''}${o.missing?`<span dir="auto">· ${t('missing')}: ${esc(o.missing)}</span>`:''}${o.wa==='complaints'?`<span>· ${t('compl')}</span>`:''}</span>
+ </button>`;
+}
+function vBoard(){
+ const open=inBranch().filter(isOpen);
+ const today=inBranch().filter(o=>o.doneAt&&new Date(o.doneAt).toDateString()===new Date().toDateString()&&o.status==='full').length;
+ const lateSup=open.filter(o=>kind(o)==='waiting'&&late(o)).length,lateOut=open.filter(o=>kind(o)==='arrived'&&late(o)).length;
+ const welcome=!inBranch().length?`<section class="welcome"><img src="${LOGO}" alt=""><div><h2>${t('wT')}</h2><p>${t('wP')}</p></div><button class="newbtn" data-act="new">${t('wB')}</button></section>`:'';
+ const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
+ const kp=`<div class="kpis">${K(open.length,t('kOpen'))}${K(lateSup,t('kLateSup')(S.alertHours),lateSup?'hot':'')}${K(open.filter(o=>kind(o)==='arrived').length,t('kArr'),'or')}${K(lateOut,t('kLateOut')(S.waitMinutes),lateOut?'hot':'')}${K(due,t('kDue'),due?'hot':'')}${K(today,t('kToday'))}</div>`;
+ const lanes=LANES.map(L=>{const list=open.filter(o=>kind(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
+  return `<section class="lane ${L==='arrived'?'hotlane':''}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
+ return welcome+kp+`<div class="board">${lanes}</div>`;
+}
+function vOrders(){
+ const q=oFilter.q.trim().toLowerCase();
+ let list=inBranch().filter(o=>oFilter.st==='all'||(oFilter.st==='open'?isOpen(o):!isOpen(o)));
+ if(q)list=list.filter(o=>[o.phone,o.notes,itemsTxt(o),supTxt(o),lab('doctors',o.doctor),o.missing,o.notes].join(' ').toLowerCase().includes(q));
+ list.sort((a,b)=>b.createdAt-a.createdAt);
+ const chips=[['open','fOpen'],['done','fDone'],['all','fAll']].map(([k,s])=>`<button class="chip" data-ost="${k}" aria-pressed="${oFilter.st===k}">${t(s)}</button>`).join('');
+ window._olist=list;
+ return `<div class="bar"><input class="in" id="oq" style="flex:1;min-width:200px" placeholder="${t('search')}" value="${esc(oFilter.q)}">${chips}${isOwner?`<button class="chip" data-act="export">${t('exp')}</button>`:''}</div>
+ <div class="card" style="padding:6px 10px">${list.length?`<table class="stack"><thead><tr><th>${t('cOrdered')}</th><th>${t('cPhone')}</th><th>${t('cItems')}</th><th>${t('cSup')}</th><th>${t('cStatus')}</th><th>${t('cDoc')}</th><th class="n">${t('cAge')}</th></tr></thead><tbody>${list.map(o=>`<tr class="click" data-open="${esc(o.id)}"><td>${fmtDT(o.createdAt)}</td><td><span dir="ltr">${esc(o.phone)}</span>${o.urgent?` <span class="pill u">${t('urgent')}</span>`:''}</td><td dir="auto">${esc(itemsTxt(o))}</td><td>${esc(supTxt(o)||'—')}${!o.status&&o.lines.length>1?` <span class="pill">${t('prog')(nArr(o),o.lines.length)}</span>`:''}</td><td>${esc(stL(o.status))}</td><td>${esc(lab('doctors',o.doctor)||'—')}</td><td class="n">${fmtAge(((o.doneAt||now())-o.createdAt)/H)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty" style="margin:10px">${t(inBranch().length?'noMatch':'noYet')}</div>`}</div>`;
+}
+function purchGroups(){
+ const g={};inBranch().filter(isOpen).forEach(o=>o.lines.forEach(l=>{if(l.at||!l.name)return;const k=l.ord?'w':'n';const c=l.co||'';(g[c]=g[c]||{n:[],w:[]})[k].push({o,l})}));
+ return Object.entries(g).sort((a,b)=>(!a[0])-(!b[0])||b[1].n.length-a[1].n.length);
+}
+function ordText(co,items){return t('ordMsg')(lab('companies',co)||t('noCo'),lab('branches',branch))+'\n'+items.map(x=>'• '+x.l.name).join('\n')}
+function vPurch(){
+ const gs=purchGroups();
+ const body=gs.map(([co,g])=>`<div class="card"><div class="row"><h2 style="flex:1">${esc(lab('companies',co)||t('noCo'))}</h2>${g.n.length&&co?`<button class="chip" data-pcopy="${esc(co)}">${t('copyList')}</button><a class="chip" href="https://wa.me/?text=${encodeURIComponent(ordText(co,g.n))}" target="_blank" rel="noopener">${t('sendWa')}</a><button class="chip on" data-pmark="${esc(co)}">${t('markOrd')}</button>`:''}</div>
+ ${g.n.length?`<p class="sub" style="margin-top:8px"><b>${t('toOrder')} (${g.n.length})</b></p>${g.n.map(({o,l})=>`<button class="pl" data-open="${esc(o.id)}"><span dir="auto">${esc(l.name)}</span><small dir="ltr">${esc(o.phone)} · ${fmtAge(ageH(o))}</small></button>`).join('')}`:''}
+ ${g.w.length?`<p class="sub" style="margin-top:8px"><b>${t('waitingFor')} (${g.w.length})</b></p>${g.w.map(({o,l})=>`<button class="pl ${(now()-l.ord)/H>S.alertHours?'late':''}" data-open="${esc(o.id)}"><span dir="auto">⏳ ${esc(l.name)}</span><small>${fmtAge((now()-l.ord)/H)}</small></button>`).join('')}`:''}</div>`).join('');
+ return `<div class="card" style="background:var(--navy);color:#fff;border:0"><h2>${t('pT')}</h2><p class="sub" style="color:#c9d0e0;margin:0">${t('pS')}</p></div>${body||`<div class="empty">${t('nothingToOrder')}</div>`}`;
+}
+function exportCSV(list){
+ const hd=lang==='ar'?['اتطلب','الفرع','الموبايل','الأصناف','الشركات','مستعجل','باقي أوردر','الحالة','الدكتور','الناقص','سبب الإلغاء','ميعاد المتابعة','كله وصل','اتبلّغ','اتقفل','طلب←وصول (س)','وصول←خروج (س)','ضافه','خرّجه']:['Ordered','Branch','Phone','Items','Suppliers','Urgent','More to order','Status','Doctor','Missing','Cancel reason','Follow-up','All arrived','Notified','Closed','Order→arrival (h)','Arrival→dispatch (h)','Added by','Dispatched by'];
+ const d=x=>x?new Date(x).toLocaleString('en-GB'):'';const h2=(a,b)=>a&&b?((b-a)/H).toFixed(2):'';
+ const rows=list.map(o=>[d(o.createdAt),lab('branches',o.branch),'="'+o.phone+'"',itemsTxt(o),supTxt(o),o.urgent?'1':'0',o.more?'1':'0',stL(o.status),lab('doctors',o.doctor),o.missing,lab('reasons',o.reason),o.due||'',d(arrAt(o)),d(o.notifiedAt),d(o.doneAt),h2(o.createdAt,arrAt(o)),h2(arrAt(o),o.doneAt),o.createdBy||'',o.dispatchedBy||'']);
+ const csv='﻿'+[hd,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`orders-${branch}-${todayStr()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(t('tExp'));
+}
+function weekStats(){
+ const all=inBranch(),e1=now(),s1=e1-7*864e5,s0=s1-7*864e5;
+ const f=(a,b)=>{const ins=x=>x>=a&&x<b;const done=all.filter(o=>o.doneAt&&ins(o.doneAt));const full=done.filter(o=>o.status==='full');
+  return[all.filter(o=>ins(o.createdAt)).length,full.length,done.filter(o=>o.status==='cancelled'||o.status==='returned').length,avg(full.filter(o=>arrAt(o)).map(o=>(o.doneAt-arrAt(o))/H)),avg(all.filter(o=>o.notifiedAt&&ins(o.notifiedAt)&&arrAt(o)).map(o=>(o.notifiedAt-arrAt(o))/H))]};
+ const a=f(s1,e1),b=f(s0,s1),open=all.filter(isOpen);
+ return{rows:[['w1',a[0],b[0]],['w2',a[1],b[1]],['w3',a[2],b[2]],['w4',a[3],b[3]],['w5',a[4],b[4]]],open:open.length,late:open.filter(late).length};
+}
+function weekText(){const w=weekStats(),v=x=>x==null?'—':Number.isInteger(x)?x:x.toFixed(1);return `${t('brand')} — ${lab('branches',branch)}\n${t('wk')} (${todayStr()})\n`+w.rows.map(r=>`${t(r[0])}: ${v(r[1])} (${t('wkPrev')}: ${v(r[2])})`).join('\n')+`\n${t('w6')}: ${w.open}\n${t('w7')}: ${w.late}`}
+function periodOK(o){
+ if(!o.doneAt)return false;const d=new Date(o.doneAt);
+ if(dFilter.m!=='all'&&d.toISOString().slice(0,7)!==dFilter.m)return false;
+ const day=d.getDate(),p=day<=10?'1':day<=20?'2':'3';return dFilter.p==='all'||dFilter.p===p;
+}
+function filterBar(){
+ const ps=[['all','month'],['1','p1'],['2','p2'],['3','p3']].map(([k,s])=>`<button class="chip" data-dp="${k}" aria-pressed="${dFilter.p===k}">${t(s)}</button>`).join('');
+ return `<div class="bar"><input type="month" class="in" id="dm" value="${dFilter.m==='all'?'':esc(dFilter.m)}"><button class="chip" data-dm="all" aria-pressed="${dFilter.m==='all'}">${t('allTime')}</button>${ps}</div>`;
+}
+function vDoctors(){
+ const done=inBranch().filter(periodOK);
+ const rows=S.doctors.map(d=>{const m=done.filter(o=>o.doctor===d.id);const full=m.filter(o=>o.status==='full');
+  const a2d=full.filter(o=>arrAt(o)).map(o=>(o.doneAt-arrAt(o))/H);const r2a=m.filter(o=>arrAt(o)).map(o=>(arrAt(o)-o.createdAt)/H);
+  const hrs=a2d.reduce((x,y)=>x+y,0);const a2n=m.filter(o=>o.notifiedAt&&arrAt(o)).map(o=>(o.notifiedAt-arrAt(o))/H);
+  return{d:nm(d),full:full.length,partial:m.filter(o=>o.status==='partial').length,other:m.filter(o=>o.status==='other').length,pct:m.length?full.length/m.length:null,r2a:avg(r2a),a2d:avg(a2d),a2n:avg(a2n),oph:hrs>=1?full.length/hrs:null}});
+ const ranked=rows.filter(r=>r.oph!=null).sort((a,b)=>b.oph-a.oph);rows.forEach(r=>r.rank=r.oph==null?'—':ranked.indexOf(r)+1);
+ rows.sort((a,b)=>b.full-a.full);
+ return filterBar()+`<div class="card"><h2>${t('dT')}</h2><p class="sub">${t('dS')}</p>
+ <table class="stack"><thead><tr><th>${t('cDoc')}</th><th class="n">${t('dFull')}</th><th class="n">${t('dPart')}</th><th class="n">${t('dOth')}</th><th class="n">${t('dPct')}</th><th class="n">${t('dR2A')}</th><th class="n">${t('dN2')}</th><th class="n">${t('dA2D')}</th><th class="n">${t('dOph')}</th><th class="n">${t('dRank')}</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>${esc(r.d)}</b></td><td class="n">${r.full}</td><td class="n">${r.partial}</td><td class="n">${r.other}</td><td class="n">${r.pct==null?'—':Math.round(r.pct*100)+'%'}</td><td class="n">${f1(r.r2a)}</td><td class="n">${f1(r.a2n)}</td><td class="n">${f1(r.a2d)}</td><td class="n">${r.oph==null?'—':r.oph.toFixed(2)}</td><td class="n">${r.rank}</td></tr>`).join('')}
+ </tbody></table>${done.length?'':`<div class="empty" style="margin-top:10px">${t('dNone')}</div>`}</div>`;
+}
+function hbars(pairs){const mx=Math.max(1,...pairs.map(p=>p[1]));return pairs.length?pairs.map(([k,v])=>`<div class="hb"><span dir="auto">${esc(k)}</span><div class="t"><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`).join(''):`<div class="empty">${t('noData')}</div>`}
+const countBy=(arr,f)=>{const m={};arr.forEach(o=>{[].concat(f(o)).forEach(k=>{if(k)m[k]=(m[k]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function vInsights(){
+ const all=inBranch(),per=all.filter(periodOK);
+ const reasons=countBy(per.filter(o=>o.status==='cancelled'||o.status==='returned'),o=>lab('reasons',o.reason)).slice(0,10);
+ const miss=countBy(per.filter(o=>o.status==='partial'),o=>(o.missing||'').split(/[،,]/).map(x=>x.trim())).slice(0,10);
+ const sm={};all.forEach(o=>o.lines.forEach(l=>{if(l.co&&l.at)(sm[l.co]=sm[l.co]||[]).push((l.at-o.createdAt)/H)}));
+ const sup=Object.entries(sm).map(([k,v])=>[lab('companies',k),avg(v),v.length]).sort((a,b)=>a[1]-b[1]);
+ const reps=countBy(all,o=>o.phone).filter(x=>x[1]>1).slice(0,10);
+ const days=[...Array(30)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-29+i);const e=+d+864e5;return[d,all.filter(o=>o.createdAt>=+d&&o.createdAt<e).length,all.filter(o=>o.doneAt>=+d&&o.doneAt<e&&o.status==='full').length]});
+ const mx=Math.max(1,...days.map(d=>Math.max(d[1],d[2])));
+ const health=[['h1',all.filter(o=>ST[o.status]?.needDoc&&!o.doctor).length],['h2',all.filter(o=>o.status==='partial'&&!o.missing).length],['h3',all.filter(o=>ST[o.status]?.needReason&&!o.reason).length],['h4',all.filter(late).length]];
+ const W=weekStats(),wv=x=>x==null?'—':Number.isInteger(x)?x:x.toFixed(1);
+ return `<div class="card"><div class="row"><h2 style="flex:1">${t('wk')}</h2><button class="chip" data-act="wkcopy">${t('wkCopy')}</button></div><p class="sub">${t('wkS')}</p><table><thead><tr><th></th><th class="n">${t('wkNow')}</th><th class="n">${t('wkPrev')}</th></tr></thead><tbody>${W.rows.map(r=>`<tr><td>${t(r[0])}</td><td class="n"><b>${wv(r[1])}</b></td><td class="n">${wv(r[2])}</td></tr>`).join('')}<tr><td>${t('w6')}</td><td class="n"><b>${W.open}</b></td><td></td></tr><tr><td>${t('w7')}</td><td class="n"><b style="color:${W.late?'var(--hot)':'inherit'}">${W.late}</b></td><td></td></tr></tbody></table></div>`+filterBar()+`<div class="card"><h2>${t('iTrend')}</h2><p class="sub">${t('iTrendS')}</p><div class="trend" dir="ltr">${days.map(d=>`<div title="${d[0].toDateString()}: ${d[1]} / ${d[2]}"><i style="height:${d[1]/mx*100}%"></i><i style="height:${d[2]/mx*100}%"></i></div>`).join('')}</div><div class="legend"><span><i style="background:var(--pri)"></i>${t('iOrd')}</span><span><i style="background:var(--or)"></i>${t('iDis')}</span></div></div>
+ <div class="grid2"><div class="card"><h2>${t('iLost')}</h2><p class="sub">${t('iLostS')}</p>${hbars(reasons)}</div>
+ <div class="card"><h2>${t('iMiss')}</h2><p class="sub">${t('iMissS')}</p>${hbars(miss)}</div>
+ <div class="card"><h2>${t('iSup')}</h2><p class="sub">${t('iSupS')}</p>${sup.length?`<table><thead><tr><th>${t('cSup')}</th><th class="n">${t('iAvg')}</th><th class="n">${t('iCnt')}</th></tr></thead><tbody>${sup.map(s=>`<tr><td>${esc(s[0])}</td><td class="n">${s[1].toFixed(1)}</td><td class="n">${s[2]}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${t('iNoArr')}</div>`}</div>
+ <div class="card"><h2>${t('iRep')}</h2><p class="sub">${t('iRepS')}</p>${hbars(reps)}</div>
+ <div class="card"><h2>${t('iHealth')}</h2><p class="sub">${t('iHealthS')}</p>${health.map(([k,v])=>`<div class="hb" style="grid-template-columns:1fr auto"><span>${t(k)}</span><b style="color:${v?'var(--hot)':'var(--orink)'}">${v}</b></div>`).join('')}</div></div>`;
+}
+function listEditor(key,title,sub){
+ const ed=editItem&&editItem.k===key?S[key].find(x=>x.id===editItem.id):null;
+ return `<div class="card"><h2>${t(title)}</h2><p class="sub">${t(sub)}${isOwner?' '+t('tapEdit'):''}</p><div class="tags">${S[key].map(v=>`<span class="tag ${ed&&ed.id===v.id?'sel':''}">${isOwner?`<button class="tn" data-ed="${key}:${esc(v.id)}">${esc(nm(v))}</button><button data-rm="${key}:${esc(v.id)}" aria-label="${t('remove')} ${esc(nm(v))}">✕</button>`:`<span class="tn">${esc(nm(v))}</span>`}</span>`).join('')}</div>
+ ${isOwner?`<div class="addrow"><input class="in" id="en_${key}" placeholder="${t('enN')}" dir="ltr" value="${esc(ed?.en||'')}"><input class="in" id="ar_${key}" placeholder="${t('arN')}" dir="rtl" value="${esc(ed?.ar||'')}"><button class="btn g" data-add="${key}">${t(ed?'upd':'add')}</button></div>`:''}</div>`;
+}
+function vSettings(){
+ const dis=isOwner?'':'disabled';
+ return `<div class="grid2"><div class="card"><h2>${t('sAl')}</h2><p class="sub">${t('sAlS')}</p>
+ <div class="f"><label for="sAH">${t('sAH')}</label><input class="in" id="sAH" type="number" min="1" value="${S.alertHours}" ${dis}></div>
+ <div class="f"><label for="sWM">${t('sWM')}</label><input class="in" id="sWM" type="number" min="5" value="${S.waitMinutes}" ${dis}></div>
+ ${isOwner?'':`<p class="sub">${t('ownerOnly')}</p>`}</div>
+ <div class="card"><h2>${t('tplT')}</h2><p class="sub">${t('tplS')}</p><textarea class="in" id="sTpl" rows="4" dir="auto" style="width:100%" ${dis}>${esc(S.tpl||t('tplDef'))}</textarea></div>
+ <div class="card"><h2>${t('acct')}</h2><p class="sub">${t('signedAs')} <b dir="ltr">${esc(me?.email)}</b> · ${t(isOwner?'owner':'staff')}</p><div class="row">${instEvt?`<button class="btn p" data-act="install">${t('install')}</button>`:''}<button class="btn g" data-act="signout">${t('signout')}</button></div><p class="sub" style="margin-top:10px">${t('installHint')}</p></div>
+ ${listEditor('branches','sBr','sBrS')}${listEditor('doctors','sDoc','sDocS')}${listEditor('companies','sCo','sCoS')}${listEditor('reasons','sRe','sReS')}</div>`;
+}
+
+/* ---------- order sheet ---------- */
+let cur=null;
+const newLine=()=>({id:uid(),name:'',co:'',ord:null,at:null});
+function openSheet(o){
+ cur=o?structuredClone(o):{id:uid(),branch,phone:'',lines:[newLine()],urgent:false,more:null,wa:'main',status:'',doctor:'',missing:'',reason:'',notes:'',createdAt:now()};
+ cur._new=!o;cur._err={};cur._orig=o?structuredClone(o):null;cur._hist=false;drawSheet();document.body.classList.add('open');setTimeout(()=>$(cur&&cur._new?'#fPhone':'.x')?.focus(),60);
+}
+function closeSheet(){document.body.classList.remove('open');cur=null}
+const opt=(list,v,ph)=>`<option value="">${ph}</option>`+S[list].map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(nm(x))}</option>`).join('')+(v&&!S[list].some(x=>x.id===v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'');
+function phHint(p,id){const rc=p?inBranch().filter(x=>x.phone===p&&x.id!==id).length:0;return rc?t('repTxt')(rc):''}
+function waHref(o){const msg=(S.tpl||t('tplDef')).replace(/\{items\}/g,o.lines.filter(l=>l.at).map(l=>l.name).join('، ')).replace(/\{branch\}/g,lab('branches',o.branch));return `https://wa.me/2${o.phone}?text=${encodeURIComponent(msg)}`}
+let sugg=null,suggN=-1;
+function itemSuggestions(){if(suggN!==orders.length){const m={};orders.forEach(o=>o.lines.forEach(l=>{const k=(l.name||'').trim();if(k)m[k]=(m[k]||0)+1}));sugg=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,400).map(([k])=>`<option value="${esc(k)}">`).join('');suggN=orders.length}return sugg}
+function histBlock(o){if(!okPhone(o.phone))return'';const h=orders.filter(x=>x.phone===o.phone&&x.id!==o.id).sort((a,b)=>b.createdAt-a.createdAt);if(!h.length)return'';
+ return `<details class="hist"><summary>${t('hist')(h.length)}</summary>${h.slice(0,20).map(x=>`<button class="pl" data-open="${esc(x.id)}"><span dir="auto">${esc(itemsTxt(x))}</span><small>${fmtDT(x.createdAt)} · ${esc(stL(x.status))}${x.branch!==branch?' · '+esc(lab('branches',x.branch)):''}</small></button>`).join('')}</details>`}
+function drawSheet(){
+ const o=cur,st=ST[o.status]||{},E=o._err||{};
+ const step=o.status&&kind(o)==='done'?3:allArr(o)?2:1;
+ const wa=okPhone(o.phone)?`https://wa.me/2${o.phone}`:'';
+ const seg=(f,a,b)=>`<div class="seg">${[a,b].map(([v,l,on])=>`<button class="chip" data-tg="${f}" data-val="${v}" aria-pressed="${on}">${t(l)}</button>`).join('')}</div>`;
+ const lines=o.lines.map((l,i)=>`<div class="lrow"><input class="in" data-ln="${i}" list="itemsDL" autocomplete="off" dir="auto" placeholder="${t('itPh')}" value="${esc(l.name)}"><div class="lsub"><select class="in" data-lc="${i}">${opt('companies',l.co,t('notOrd'))}</select><button class="chip" data-lo="${i}" aria-pressed="${!!(l.ord||l.at)}">${t(l.ord||l.at?'lnOrd':'lnNot')}</button>${o._new?'':`<button class="chip" data-la="${i}" aria-pressed="${!!l.at}">${t(l.at?'lnArr':'lnWait')}</button>`}${o.lines.length>1?`<button class="lx" data-lr="${i}" aria-label="${t('rmLine')}">✕</button>`:''}</div></div>`).join('');
+ $('#sheet').innerHTML=`<div class="sh-h"><h2>${o._new?t('nOrder'):t('order')+' · <span dir="ltr">'+esc(o.phone)+'</span>'}</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>
+ <div class="sh-b">
+ ${o._new?'':`<div class="steps"><div class="${step>=1?'on':''}"><b>${t('stOrd')}</b>${fmtDT(o.createdAt)}</div><div class="${step>=2?'on':''}"><b>${t('stArr')}</b>${o.lines.length>1&&!allArr(o)?t('prog')(nArr(o),o.lines.length):fmtDT(arrAt(o))}</div><div class="${step>=3?'on':''}"><b>${t('stCl')}</b>${fmtDT(o.doneAt)}</div></div>
+ <div class="quick">${allArr(o)?'':`<button class="qb pri" data-q="arrived">${t('qAll')}</button>`}<button class="qb ${allArr(o)?'pri':''}" data-q="full">${t('st_full')}</button><button class="qb" data-q="partial">${t('st_partial')}</button><button class="qb" data-q="noreplyWa">${t('qNo')}</button><button class="qb" data-q="cancelled">${t('qCan')}</button></div>${nArr(o)&&okPhone(o.phone)&&isOpen(o)?`<a class="btn wa" data-notify="1" href="${waHref(o)}" target="_blank" rel="noopener">${t('notify')}${o.notifiedAt?` · ✓ ${fmtDT(o.notifiedAt)}`:''}</a>`:''}`}
+ <div class="f ${E.phone?'bad':''}"><label for="fPhone">${t('fPhone')} *</label><input class="in" id="fPhone" inputmode="tel" dir="ltr" value="${esc(o.phone)}" placeholder="01xxxxxxxxx" maxlength="16">
+  <small class="err" id="ePhone">${E.phone?t('ePhone'):''}</small><small id="phHint">${esc(phHint(o.phone,o.id))}</small>${histBlock(o)}${wa?` <small><a href="${wa}" target="_blank" rel="noopener">${t('wa')}</a></small>`:''}</div>
+ <div class="f ${E.items?'bad':''}"><label>${t('fLines')} *</label>${lines}<button class="chip addl" data-act="addline">${t('addLine')}</button><small class="err">${E.items?t('eItems'):''}</small></div>
+ <div class="f ${E.more?'bad':''}"><label>${t('moreQ')} *</label>${seg('more',['0','no',o.more===false],['1','yes',o.more===true])}<small class="err">${E.more?t('eMore'):''}</small></div>
+ <div class="f"><label>${t('prio')}</label>${seg('urgent',['0','normal',!o.urgent],['1','urgent',!!o.urgent])}</div>
+ <div class="f"><label>${t('waL')}</label>${seg('wa',['main','main',o.wa!=='complaints'],['complaints','complaints',o.wa==='complaints'])}</div>
+ ${o._new?'':`<div class="f"><label for="fSt">${t('fSt')}</label><select class="in" id="fSt"><option value="">${t('openNo')}</option>${Object.keys(ST).map(k=>`<option value="${k}" ${k===o.status?'selected':''}>${t('st_'+k)}</option>`).join('')}</select></div>
+ <div class="f ${st.needDoc?'':'hide'} ${E.doc?'bad':''}"><label for="fDoc">${t('fDoc')} *</label><select class="in" id="fDoc">${opt('doctors',o.doctor,t('chDoc'))}</select><small class="err">${E.doc?t('eDoc'):''}</small></div>
+ <div class="f ${st.needMiss?'':'hide'} ${E.miss?'bad':''}"><label for="fMiss">${t('fMiss')} *</label><input class="in" id="fMiss" dir="auto" value="${esc(o.missing)}"><small class="err">${E.miss?t('eMiss'):''}</small></div>
+ <div class="f ${ST[o.status]?.k==='postponed'?'':'hide'} ${E.due?'bad':''}"><label for="fDue">${t('fDue')} *</label><input class="in" type="date" id="fDue" value="${esc(o.due||'')}" min="${todayStr()}"><small class="err">${E.due?t('eDue'):''}</small></div>
+ <div class="f ${st.needReason?'':'hide'} ${E.re?'bad':''}"><label for="fRe">${t('fRe')} *</label><select class="in" id="fRe">${opt('reasons',o.reason,t('chRe'))}</select><small class="err">${E.re?t('eRe'):''}</small></div>`}
+ <div class="f"><label for="fNotes">${t('notes')}</label><textarea class="in" id="fNotes" rows="2" dir="auto">${esc(o.notes)}</textarea></div>
+ ${o.createdBy||o.dispatchedBy?`<p class="by">${o.createdBy?`${t('addedBy')}: <b>${esc(o.createdBy)}</b>`:''}${o.dispatchedBy?` · ${t('dispBy')}: <b>${esc(o.dispatchedBy)}</b>`:''}</p>`:''}
+ </div><datalist id="itemsDL">${itemSuggestions()}</datalist>
+ <div class="sh-f">${o._new||!isOwner?'':`<button class="btn d" data-act="del">${t('del')}</button>`}<button class="btn g" data-act="close">${t('cancel')}</button><button class="btn p" data-act="save">${t(o._new?'addO':'save')}</button></div>`;
+}
+function readSheet(){
+ const v=id=>$(id)?.value??'';const o=cur;
+ o.phone=normPhone(v('#fPhone'));o.notes=v('#fNotes').trim();
+ document.querySelectorAll('[data-ln]').forEach(el=>{const l=o.lines[+el.dataset.ln];if(l)l.name=el.value.trim()});
+ document.querySelectorAll('[data-lc]').forEach(el=>{const l=o.lines[+el.dataset.lc];if(l)l.co=el.value});
+ if(!o._new){o.due=ST[v('#fSt')]?.k==='postponed'?v('#fDue'):'';o.status=v('#fSt');o.doctor=v('#fDoc');o.missing=v('#fMiss').trim();o.reason=v('#fRe')}
+}
+const unarrivedNames=o=>o.lines.filter(l=>!l.at&&l.name).map(l=>l.name).join('، ');
+async function commit(){
+ readSheet();const o=cur,st=ST[o.status]||{},E={};
+ o.lines=o.lines.filter(l=>l.name||l.co);if(!o.lines.length)o.lines=[newLine()];
+ if(!okPhone(o.phone))E.phone=1;
+ if(!o.lines.some(l=>l.name))E.items=1;
+ if(typeof o.more!=='boolean')E.more=1;
+ if(st.needDoc&&!o.doctor)E.doc=1;
+ if(st.needMiss&&!o.missing)E.miss=1;
+ if(st.needReason&&!o.reason)E.re=1;
+ if(st.k==='postponed'&&!o.due)E.due=1;
+ o._err=E;
+ if(Object.keys(E).length){drawSheet();toast(t('eFix'));document.querySelector('#sheet .f.bad')?.scrollIntoView({block:'center'});return}
+ if(o.status==='full'||o.status==='other')o.lines.forEach(l=>{if(!l.at)l.at=now()});
+ o.lines.forEach(l=>{if(l.at&&!l.ord)l.ord=l.at});
+ if(o.status&&(kind(o)==='done'||o.status==='partial')){if(!o.doneAt)o.doneAt=now()}else o.doneAt=null;
+ const DISP=['full','partial','other'];
+ if(o._new)o.createdBy=who();
+ if(DISP.includes(o.status)){if((o._orig?.status||'')!==o.status||!o.dispatchedBy)o.dispatchedBy=who()}else o.dispatchedBy='';
+ delete o._orig;delete o._hist;
+ const isNew=o._new;delete o._err;closeSheet();await saveOrder(o);toast(t(isNew?'tAdded':'tSaved'));
+}
+function saveListItem(k){
+ const en=$('#en_'+k).value.trim(),ar=$('#ar_'+k).value.trim();
+ if(!en&&!ar){toast(t('needName'));return}
+ if(editItem&&editItem.k===k){const it=S[k].find(x=>x.id===editItem.id);if(it){it.en=en||ar;it.ar=ar||en}editItem=null}
+ else S[k].push({id:uid(),en:en||ar,ar:ar||en});
+ saveSettings();toast(t('tSaved'));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const na=e.target.closest('a[data-notify]');
+ if(na&&cur){readSheet();cur.notifiedAt=now();const c=structuredClone(cur);delete c._orig;delete c._err;await saveOrder(c);cur.notifiedAt=c.notifiedAt;if(cur._orig)cur._orig.notifiedAt=c.notifiedAt;drawSheet();return}
+ const b=e.target.closest('button,tr.click');if(!b)return;
+ if(b.dataset.lo){readSheet();const l=cur.lines[+b.dataset.lo];if(!l.at)l.ord=l.ord?null:now();drawSheet();return}
+ if(b.dataset.pcopy!==undefined){const g=purchGroups().find(x=>x[0]===b.dataset.pcopy);if(g){try{await navigator.clipboard.writeText(ordText(g[0],g[1].n));toast(t('tCopied'))}catch(_){toast(ordText(g[0],g[1].n))}}return}
+ if(b.dataset.pmark!==undefined){const co=b.dataset.pmark,g=purchGroups().find(x=>x[0]===co);if(!g)return;const ids=[...new Set(g[1].n.map(x=>x.o.id))];
+  for(const id of ids){const o=structuredClone(orders.find(x=>x.id===id));o.lines.forEach(l=>{if(l.co===co&&!l.ord&&!l.at){l.ord=now()}});await saveOrder(o)}toast(t('tMarked'));return}
+ if(b.dataset.act==='export'){exportCSV(window._olist||inBranch());return}
+ if(b.dataset.act==='wkcopy'){try{await navigator.clipboard.writeText(weekText());toast(t('tCopied'))}catch(_){toast(t('tNet'))}return}
+ if(b.dataset.act==='signout'){await sb.auth.signOut();location.reload();return}
+ if(b.dataset.act==='install'&&instEvt){instEvt.prompt();instEvt=null;return}
+ if(b.id==='langBtn'||b.id==='gLang'){if(cur)readSheet();lang=lang==='ar'?'en':'ar';try{localStorage.setItem('od_lang',lang)}catch(_){}gateText();if(me)render();if(cur)drawSheet();return}
+ if(b.matches('.tab')){view=b.dataset.v;editItem=null;try{localStorage.setItem('od_view',view)}catch(_){}render();scrollTo(0,0);return}
+ if(b.id==='newBtn'||b.dataset.act==='new')return openSheet();
+ if(b.dataset.open)return openSheet(orders.find(o=>o.id===b.dataset.open));
+ if(b.dataset.act==='close')return closeSheet();
+ if(b.dataset.act==='save')return commit();
+ if(b.dataset.act==='addline'){readSheet();cur.lines.push(newLine());drawSheet();const ins=document.querySelectorAll('[data-ln]');ins[ins.length-1]?.focus();return}
+ if(b.dataset.lr){readSheet();cur.lines.splice(+b.dataset.lr,1);drawSheet();return}
+ if(b.dataset.la){readSheet();const l=cur.lines[+b.dataset.la];l.at=l.at?null:now();if(l.at&&!l.ord)l.ord=l.at;drawSheet();return}
+ if(b.dataset.act==='del'){if(b.dataset.sure){const id=cur.id;closeSheet();await delOrder(id)}else{b.dataset.sure=1;b.textContent=t('sure')}return}
+ if(b.dataset.tg){readSheet();const v=b.dataset.val;cur[b.dataset.tg]=v==='1'?true:v==='0'?false:v;if(b.dataset.tg==='more'&&cur._err)delete cur._err.more;drawSheet();return}
+ if(b.dataset.q){readSheet();const q=b.dataset.q;
+  if(q==='arrived'){cur.lines.forEach(l=>{if(!l.at)l.at=now();if(!l.ord)l.ord=l.at});drawSheet();toast(t('tArr'));return}
+  cur.status=q;if(q==='partial'&&!cur.missing)cur.missing=unarrivedNames(cur);drawSheet();
+  if(ST[q].needDoc||ST[q].needMiss||ST[q].needReason){toast(t('tFill'));const fe=['#fDoc','#fMiss','#fRe'].map(x=>$(x)).find(el=>el&&!el.closest('.f').classList.contains('hide')&&!el.value);if(fe){fe.scrollIntoView({block:'center'});fe.focus()}}else commit();return}
+ if(b.dataset.ost){oFilter.st=b.dataset.ost;render();return}
+ if(b.dataset.dp){dFilter.p=b.dataset.dp;render();return}
+ if(b.dataset.dm){dFilter.m='all';render();return}
+ if(b.dataset.ed){const[k,id]=b.dataset.ed.split(/:(.+)/);editItem=editItem&&editItem.id===id?null:{k,id};render();$('#en_'+k)?.focus();return}
+ if(b.dataset.rm){const[k,id]=b.dataset.rm.split(/:(.+)/);if(S[k].length<2)return toast(t('keepOne'));S[k]=S[k].filter(x=>x.id!==id);if(editItem?.id===id)editItem=null;saveSettings();return}
+ if(b.dataset.add)return saveListItem(b.dataset.add);
+});
+$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&cur)closeSheet();
+ if(e.key==='Enter'&&e.target.matches('.addrow input')){e.preventDefault();saveListItem(e.target.id.split('_')[1])}
+});
+document.addEventListener('change',e=>{
+ const x=e.target;
+ if(x.id==='branch'){branch=x.value;try{localStorage.setItem('od_branch',branch)}catch(_){}render()}
+ if(x.id==='fSt'){readSheet();if(cur.status==='partial'&&!cur.missing)cur.missing=unarrivedNames(cur);drawSheet()}
+ if(x.id==='dm'){dFilter.m=x.value||'all';render()}
+ if(x.id==='sTpl'&&isOwner){S.tpl=x.value.trim();saveSettings();toast(t('tSaved'))}
+ if(x.id==='sAH'||x.id==='sWM'){const n=+x.value;if(n>0){S[x.id==='sAH'?'alertHours':'waitMinutes']=n;saveSettings();toast(t('tSaved'))}}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='oq'){oFilter.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#oq');q.focus();q.setSelectionRange(pos,pos)}
+ if(e.target.id==='fPhone'){const p=normPhone(e.target.value);$('#phHint').textContent=phHint(p,cur.id);const er=$('#ePhone'),f=e.target.closest('.f');if(okPhone(p)){er.textContent='';f.classList.remove('bad')}else if(p.length>=11){er.textContent=t('ePhone');f.classList.add('bad')}}
+});
+setInterval(()=>{if(view==='board'&&!cur&&me)render()},60000);
+
+/* ---------- boot ---------- */
+function gateText(){$('#gLang').textContent=t('other');$('#gT').textContent=t('brand');$('#gS').textContent=t('gS');$('#lEmail').placeholder=t('email');$('#lPass').placeholder=t('pass');$('#lBtn').textContent=t('signin');document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'}
+let live=null;
+const fromRow=r=>normOrder({...r.data,id:r.id});
+async function loadAll(){
+ note(t('nLoad'));
+ const since=new Date(now()-180*864e5).toISOString();
+ const [st,os,pr]=await Promise.all([
+  sb.from('settings').select('data').eq('id',1).maybeSingle(),
+  sb.from('orders').select('id,data').or(`open.eq.true,updated_at.gte.${since}`).limit(10000),
+  sb.from('profiles').select('role').eq('id',me.id).maybeSingle()]);
+ if(os.error){note(t('nFail'));return}
+ S=mergeSettings(st.data?.data);orders=os.data.map(fromRow);isOwner=pr.data?.role==='owner';note('');if(!cur)render();
+ if(live)return;
+ live=sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{
+   if(p.eventType==='DELETE')orders=orders.filter(o=>o.id!==p.old.id);
+   else{const o=fromRow(p.new),i=orders.findIndex(x=>x.id===o.id);i<0?orders.push(o):orders[i]=o}
+   if(!cur)render();
+  }).on('postgres_changes',{event:'*',schema:'public',table:'settings'},p=>{if(p.new?.data){S=mergeSettings(p.new.data);if(!cur)render()}}).subscribe();
+}
+async function start(session){me=session.user;$('#gate').classList.add('hide');await loadAll()}
+gateText();
+if(!SUPABASE_URL||!SUPABASE_KEY){$('#lErr').textContent=t('noCfg');$('#lBtn').disabled=true}
+else{
+ sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)start(session);
+ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  const {data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
+  $('#lBtn').disabled=false;if(error){$('#lErr').textContent=t('badLogin');return}start(data.session)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!cur)loadAll()});
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(view==='settings'&&me)render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
