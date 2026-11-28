@@ -489,6 +489,7 @@ function notifCard(){
 }
 let beepCtx=null;function beep(){try{beepCtx=beepCtx||new AudioContext();const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(beepCtx.destination);o.start();o.stop(beepCtx.currentTime+.18)}catch(_){}}
 async function notify(kind,title,body,tag){if(!notifOn()||!NOPT[kind])return;beep();const opts={body,icon:'icon-192.png',badge:'icon-192.png',tag,lang,dir:lang==='ar'?'rtl':'ltr'};try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,opts);return}}catch(_){}try{new Notification(title,opts)}catch(_){}}
+const DEV=(()=>{try{let d=localStorage.getItem('od_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('od_dev',d)}return d}catch(_){return 'x'}})();
 const visible=o=>branch==='all'||o.branch===branch;
 let lateSeen=new Set();try{const d=JSON.parse(localStorage.getItem('od_late')||'{}');if(d.day===todayStr())lateSeen=new Set(d.ids)}catch(_){}
 function checkLate(){if(!notifOn())return;let ch=false;orders.filter(o=>visible(o)&&isOpen(o)&&late(o)).forEach(o=>{const key=o.id+':'+kind(o);if(lateSeen.has(key))return;lateSeen.add(key);ch=true;notify('n3',t('nLateT')+' — '+lab('branches',o.branch),o.phone+' · '+itemsTxt(o),'late-'+key)});if(ch)try{localStorage.setItem('od_late',JSON.stringify({day:todayStr(),ids:[...lateSeen]}))}catch(_){}}
@@ -585,7 +586,7 @@ async function commit(){
  o.lines.forEach(l=>{if(l.at&&!l.ord)l.ord=l.at});
  if(o.status&&(kind(o)==='done'||o.status==='partial')){if(!o.doneAt)o.doneAt=now()}else o.doneAt=null;
  const DISP=['full','partial','other'];
- if(o._new)o.createdBy=who();
+ if(o._new){o.createdBy=who();o.dev=DEV}
  if(DISP.includes(o.status)){if((o._orig?.status||'')!==o.status||!o.dispatchedBy)o.dispatchedBy=who()}else o.dispatchedBy='';
  delete o._orig;delete o._hist;
  const isNew=o._new;delete o._err;closeSheet();await saveOrder(o);toast(t(isNew?'tAdded':'tSaved'));
@@ -694,14 +695,21 @@ async function loadAll(){
  if(os.error){note(t('nFail'));return}
  S=mergeSettings(st.data?.data);orders=os.data.map(fromRow);isOwner=pr.data?.role==='owner';myName=pr.data?.name||'';myBranch=pr.data?.branch||'';myDoctor=pr.data?.doctor||'';setTimeout(checkLate,3000);note('');if(!cur)render();
  if(live)return;
+ lastSync=now();
+ setInterval(poll,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});addEventListener('focus',poll);addEventListener('online',poll);
  live=sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{
    if(p.eventType==='DELETE')orders=orders.filter(o=>o.id!==p.old.id);
-   else{const o=fromRow(p.new),i=orders.findIndex(x=>x.id===o.id),prev=i<0?null:orders[i];i<0?orders.push(o):orders[i]=o;
-    if(visible(o)){if(!prev&&p.eventType==='INSERT'&&o.createdBy!==who())notify('n1',t('nNew')+' — '+lab('branches',o.branch),o.phone+' · '+itemsTxt(o),'new-'+o.id);
-     else if(prev&&!allArr(prev)&&allArr(o)&&isOpen(o))notify('n2',t('nArrT')+' — '+lab('branches',o.branch),o.phone+' · '+itemsTxt(o),'arr-'+o.id)}}
+   else ingest(fromRow(p.new));
    if(!cur)render();
   }).on('postgres_changes',{event:'*',schema:'public',table:'settings'},p=>{if(p.new?.data){S=mergeSettings(p.new.data);if(!cur)render()}}).subscribe();
 }
+const seenNew=new Set();let lastSync=0,polling=false;
+function ingest(o){const i=orders.findIndex(x=>x.id===o.id),prev=i<0?null:orders[i];i<0?orders.push(o):orders[i]=o;
+ if(!visible(o))return;
+ if(!prev&&!seenNew.has(o.id)&&o.dev!==DEV&&now()-(o.createdAt||0)<6*H&&isOpen(o)){seenNew.add(o.id);notify('n1',t('nNew')+' — '+lab('branches',o.branch),o.phone+' · '+itemsTxt(o),'new-'+o.id)}
+ else if(prev&&!allArr(prev)&&allArr(o)&&isOpen(o))notify('n2',t('nArrT')+' — '+lab('branches',o.branch),o.phone+' · '+itemsTxt(o),'arr-'+o.id)}
+async function poll(){if(!me||polling||!lastSync)return;polling=true;const from=new Date(lastSync-120000).toISOString(),T=now();
+ try{const{data,error}=await sb.from('orders').select('id,data').gte('updated_at',from).limit(2000);if(!error&&data){let ch=false;data.map(fromRow).forEach(o=>{const p=orders.find(x=>x.id===o.id);if(!p||JSON.stringify(p)!==JSON.stringify(o)){ingest(o);ch=true}});lastSync=T;if(ch&&!cur)render()}}catch(_){}polling=false}
 async function start(session){me=session.user;$('#gate').classList.add('hide');await loadAll()}
 gateText();
 if(!SUPABASE_URL||!SUPABASE_KEY){$('#lErr').textContent=t('noCfg');$('#lBtn').disabled=true}
