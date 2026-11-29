@@ -983,7 +983,7 @@ async function poll(){if(!me||polling||!lastSync)return;polling=true;const from=
 /* after any drawer handover, staff on that branch must sign in again */
 let outTimer=null;
 function shiftOut(newRow){if(isOwner||!me)return false;
- const mine=d=>!myBranch||d.branch===myBranch;
+ const mine=d=>(!myBranch||d.branch===myBranch)&&d.kind!=='open';
  const signedAt=Date.parse(me.last_sign_in_at||0)||0;
  const last=newRow&&mine(newRow)?newRow:drawers.filter(mine).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
  if(!last||Date.parse(last.created_at)<=signedAt)return false;
