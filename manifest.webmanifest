@@ -1,6 +1,6 @@
 {
-  "name": "صيدليات خالد البدراوي",
-  "short_name": "البدراوي",
+  "name": "طلبات العملاء",
+  "short_name": "طلبات العملاء",
   "description": "Khaled El-Badrawy Pharmacies — OrderDesk",
   "start_url": "./",
   "scope": "./",
