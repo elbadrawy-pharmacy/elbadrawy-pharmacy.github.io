@@ -229,7 +229,7 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 @media(max-width:600px){.acards{grid-template-columns:1fr}}
 
 /* board: all lanes visible + jump bar */
-.lanebar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg,#f3f4f8)}
+.lanebar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;position:sticky;top:var(--toph,0px);z-index:15;background:var(--bg,#f3f4f8)}
 .lanebar .chip{white-space:nowrap;flex:none;font-size:13px;opacity:.55}
 .lanebar .chip.has{opacity:1;font-weight:700}
 .lanebar .chip.hot{background:var(--or,#f39c12);color:#fff;border-color:transparent}
@@ -455,7 +455,11 @@ function render(){
  $('#main').innerHTML=({board:vBoard,purchasing:vPurch,arrivals:vArr,orders:vOrders,insights:vInsights,settings:vSettings,me:vMe,drawer:vDrawer})[view]();
 }
 const xPills=o=>`${o.imported?`<span class="pill imp">✈ ${t('imported')}</span>`:''}${o.otype==='price'?`<span class="pill pr">💲 ${t('otPrice')}</span>`:''}${o.otype==='deposit'?`<span class="pill dep">${t('depS')} ${+o.deposit||''} ${t('egp')}</span>`:''}${o.area==='oct'?`<span class="pill oct">${t('areaO')}</span>`:''}`;
-function jumpFlash(id){const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start',inline:'center'});document.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),3000)}
+function setTopH(){const h=document.querySelector('.top')?.getBoundingClientRect().height||0;document.documentElement.style.setProperty('--toph',h+'px');return h}
+addEventListener('resize',setTopH);
+function jumpFlash(id){const el=document.getElementById(id);if(!el)return;const th=setTopH(),bar=document.querySelector('.lanebar'),off=th+(bar?bar.getBoundingClientRect().height:0)+10;
+ const bd=el.closest('.board');if(bd){const br=bd.getBoundingClientRect(),er=el.getBoundingClientRect();bd.scrollBy({left:(er.left+er.width/2)-(br.left+br.width/2),behavior:'smooth'})}
+ const y=window.scrollY+el.getBoundingClientRect().top-off;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});document.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),3000)}
 function drqCard(){const R=orders.filter(o=>o.docReq);if(!R.length)return'';
  return `<div class="card drq"><h2>⚠ ${t('drqH')(R.length)}</h2>${R.map(o=>`<div class="drqr"><span>${phC(o.phone)} · ${esc(itemsTxt(o))}<br><b>${esc(o.docReq.fromName||docNm(o.docReq.from))}</b> ← <b>${esc(o.docReq.toName)}</b> <small>(${esc(stL(o.docReq.st))} · ${fmtDT(o.docReq.at)})</small></span><button class="btn p sm" data-drq="ok:${esc(o.id)}">${t('drqOk')}</button><button class="btn g sm" data-drq="no:${esc(o.id)}">${t('drqNo')}</button></div>`).join('')}</div>`}
 function ticket(o){
@@ -481,6 +485,7 @@ function vBoard(){
   return `<section id="ln-${L}" class="lane ${L==='arrived'?'hotlane':''} ${list.length?'':'is0'}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
  const cnts=ORD.map(L=>[L,cnt0(L)]);
  const bar=`<div class="lanebar">${cnts.map(([L,n])=>`<button class="chip ${n?'has':''} ${L==='arrived'&&n?'hot':''}" data-lj="${L}">${t('l_'+L)} <i>${n}</i></button>`).join('')}</div>`;
+ setTimeout(setTopH,0);
  return (isOwner?drqCard():'')+kp+bar+`<div class="board">${lanes}</div>`;
 }
 function vOrders(){
