@@ -227,6 +227,23 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 .acard .arow [data-anot]{color:#b45309;border-color:#fcd34d}
 .acard .arow [data-aref]{color:#b91c1c;border-color:#fca5a5}
 @media(max-width:600px){.acards{grid-template-columns:1fr}}
+
+/* board: all lanes visible + jump bar */
+.lanebar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg,#f3f4f8)}
+.lanebar .chip{white-space:nowrap;flex:none;font-size:13px;opacity:.55}
+.lanebar .chip.has{opacity:1;font-weight:700}
+.lanebar .chip.hot{background:var(--or,#f39c12);color:#fff;border-color:transparent}
+.lanebar .chip i{font-style:normal;background:rgba(0,0,0,.08);border-radius:10px;padding:0 7px;margin-inline-start:4px}
+.lane{scroll-margin-top:60px}
+.lane.is0{min-height:0}
+.lane.is0 p.hint{display:none}
+.lane.is0 .empty{padding:8px;font-size:12px}
+.board{transform:none;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));overflow:visible;scroll-snap-type:none;align-items:start}
+.board>.lane{transform:none}
+.lane{min-height:0}
+@media(max-width:600px){.board{grid-template-columns:1fr}.lane.is0{display:none}}
+/* arrivals: each card only as tall as its items */
+.acards{align-items:start}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -440,8 +457,10 @@ function vBoard(){
  const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
  const kp=`<div class="kpis">${K(open.length,t('kOpen'))}${K(lateSup,t('kLateSup')(S.alertHours),lateSup?'hot':'')}${K(open.filter(o=>kind(o)==='arrived').length,t('kArr'),'or')}${K(lateOut,t('kLateOut')(S.waitMinutes),lateOut?'hot':'')}${K(due,t('kDue'),due?'hot':'')}${K(today,t('kToday'))}</div>`;
  const lanes=LANES.map(L=>{const list=open.filter(o=>laneOf(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>((a.area==='oct')-(b.area==='oct'))||(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
-  return `<section class="lane ${L==='arrived'?'hotlane':''}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
- return (isOwner?drqCard():'')+kp+`<div class="board">${lanes}</div>`;
+  return `<section id="ln-${L}" class="lane ${L==='arrived'?'hotlane':''} ${list.length?'':'is0'}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
+ const cnts=LANES.map(L=>[L,open.filter(o=>laneOf(o)===L).length]);
+ const bar=`<div class="lanebar">${cnts.map(([L,n])=>`<button class="chip ${n?'has':''} ${L==='arrived'&&n?'hot':''}" data-lj="${L}">${t('l_'+L)} <i>${n}</i></button>`).join('')}</div>`;
+ return (isOwner?drqCard():'')+kp+bar+`<div class="board">${lanes}</div>`;
 }
 function vOrders(){
  const q=oFilter.q.trim().toLowerCase();
@@ -943,6 +962,7 @@ document.addEventListener('click',async e=>{
   const c=structuredClone(og);if(isOwner){(c.docLog=c.docLog||[]).push({to:w.id,toName:w.name,from:og.doctor,fromName:og.dispatchedBy,st:og.status,at:now(),ok:true,dec:now()});c.doctor=w.id;c.dispatchedBy=w.name;delete c.docReq}else c.docReq={to:w.id,toName:w.name,from:og.doctor,fromName:og.dispatchedBy||docNm(og.doctor),st:og.status,at:now(),ask:1};
   closeSheet();await saveOrder(c);toast(t(isOwner?'drqDone':'drqSent'));return}
  if(b.dataset.drq&&isOwner){const[d,id]=b.dataset.drq.split(':');const o=structuredClone(orders.find(x=>x.id===id));if(!o?.docReq)return;const r=o.docReq;(o.docLog=o.docLog||[]).push({...r,ok:d==='ok',dec:now()});if(d==='ok'){o.doctor=r.to;o.dispatchedBy=r.toName}delete o.docReq;await saveOrder(o);toast(t(d==='ok'?'drqDone':'drqRej'));render();return}
+ if(b.dataset.lj){document.getElementById('ln-'+b.dataset.lj)?.scrollIntoView({behavior:'smooth',block:'start',inline:'start'});return}
  if(b.dataset.pna){const i=+b.dataset.pi;return asWho(obr(b.dataset.pna),()=>editLine(b.dataset.pna,i,l=>{l.naBy=who();l.na=now();l.pr=null;l.co='';l.ord=null;l.nt=null}))}
  if(b.dataset.ppr){const i=+b.dataset.pi;return asWho(obr(b.dataset.ppr),()=>editLine(b.dataset.ppr,i,(l,o)=>{const T=now();l.prBy=who();l.pr=T;l.nt=T;l.na=null;l.co='';l.ord=null;if(allPr(o)&&!o.status){if(o.otype==='price'){o.quotedAt=T;o.quotedBy=who()}else{o.status='priceOnly';o.doneAt=T;o.dispatchedBy=who()}}}))}
  if(b.dataset.pundo){const i=+b.dataset.pi;return asWho(obr(b.dataset.pundo),()=>editLine(b.dataset.pundo,i,(l,o)=>{l.na=null;l.pr=null;l.co='';l.ord=null;l.nt=null;if(o.status==='priceOnly'){o.status='';o.doneAt=null;o.dispatchedBy=''}o.quotedAt=null}))}
