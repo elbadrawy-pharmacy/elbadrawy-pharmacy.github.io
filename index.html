@@ -1215,7 +1215,7 @@ function outCheck(){if(!me)return;const T=now(),L=[],ring=[];
   if(!o.notifiedAt&&m>=10){k='nt';ev=5}else if(m>=30){k='out';ev=15}if(!k)return;L.push({o,m,k});const key=o.id+':'+k;
   if(!OUTR[key]||T-OUTR[key]>=ev*6e4-5000){OUTR[key]=T;ring.push({o,m,k})}});
  if(ring.length)outHide=0;
- ring.forEach((x,i)=>setTimeout(()=>evAlarm('due','📦 '+itemsTxt(x.o),t(x.k==='nt'?'outNt':'outOut')(x.m)+' · '+x.o.phone,'out-'+x.o.id),i*2500));
+ ring.forEach(x=>{if(!notifOn())return;const title='📦 '+itemsTxt(x.o),opts={body:t(x.k==='nt'?'outNt':'outOut')(x.m)+' · '+x.o.phone,icon:'icon-192.png',tag:'out-'+x.o.id,silent:true,lang,dir:lang==='ar'?'rtl':'ltr'};(async()=>{try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,opts);return}}catch(_){}try{new Notification(title,opts)}catch(_){}})()});
  let el=document.getElementById('outbar');if(!L.length||outHide){el?.remove();return}
  if(!el){el=document.createElement('div');el.id='outbar';document.body.appendChild(el)}
  L.sort((a,b)=>b.m-a.m);
