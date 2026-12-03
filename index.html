@@ -1210,18 +1210,18 @@ let dueRung={};try{dueRung=JSON.parse(localStorage.getItem('od_duerung')||'{}')}
 function dueCheck(){const T=now();let ch=false;inBranch().forEach(o=>{if(ST[o.status]?.k!=='postponed'||!o.due)return;const ts=dueTs(o),key=o.id+'@'+o.due+(o.dueT||'');if(ts<=T&&T-ts<6*H&&!dueRung[key]){dueRung[key]=T;ch=true;evAlarm('due',t('nDueT')(o.dueT||''),o.phone+' · '+itemsTxt(o),'due-'+o.id)}});if(ch){try{localStorage.setItem('od_duerung',JSON.stringify(dueRung))}catch(_){}if(!cur)render()}}
 setInterval(()=>{try{dueCheck()}catch(_){}},30000);
 setInterval(()=>autoSweep().catch(()=>{}),60000);
-const OUTR={};let outHide=0;
+const OUTR={};let outHide=0,outShow=[];
 function softChime(){try{beepCtx=beepCtx||new AudioContext();if(beepCtx.state==='suspended')beepCtx.resume();const T0=beepCtx.currentTime;[[880,0],[1175,.18]].forEach(([f,d])=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,T0+d);g.gain.linearRampToValueAtTime(.12,T0+d+.02);g.gain.exponentialRampToValueAtTime(.001,T0+d+.6);o.connect(g);g.connect(beepCtx.destination);o.start(T0+d);o.stop(T0+d+.65)})}catch(_){}}
 function outCheck(){if(!me)return;const T=now(),L=[],ring=[];
  orders.filter(o=>visible(o)&&!o.status&&kind(o)==='arrived').forEach(o=>{const a=arrAt(o);if(!a)return;const m=Math.floor((T-a)/6e4);let k='',ev=0;
   if(!o.notifiedAt&&m>=10){k='nt';ev=5}else if(m>=30){k='out';ev=60}if(!k)return;L.push({o,m,k});const key=o.id+':'+k;
   if(!OUTR[key]||T-OUTR[key]>=ev*6e4-5000){OUTR[key]=T;ring.push({o,m,k})}});
- if(ring.length)outHide=0;
+ if(ring.length){outHide=0;outShow=ring.map(x=>x.o.id+':'+x.k)}
  if(ring.length)softChime();ring.forEach(x=>{if(!notifOn())return;const title='📦 '+itemsTxt(x.o),opts={body:t(x.k==='nt'?'outNt':'outOut')(x.m)+' · '+x.o.phone,icon:'icon-192.png',tag:'out-'+x.o.id,silent:true,lang,dir:lang==='ar'?'rtl':'ltr'};(async()=>{try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,opts);return}}catch(_){}try{new Notification(title,opts)}catch(_){}})()});
- let el=document.getElementById('outbar');if(!L.length||outHide){el?.remove();return}
+ const LS=L.filter(x=>outShow.includes(x.o.id+':'+x.k));let el=document.getElementById('outbar');if(!LS.length||outHide){el?.remove();return}
  if(!el){el=document.createElement('div');el.id='outbar';document.body.appendChild(el)}
- L.sort((a,b)=>b.m-a.m);
- el.innerHTML=`<button class="obx" data-outx="1" aria-label="✕">✕</button>${L.map(x=>`<button class="obr ${x.k}" data-open="${esc(x.o.id)}"><b dir="auto">📦 ${esc(itemsTxt(x.o))}</b><span>${t(x.k==='nt'?'outNt':'outOut')(x.m)} · <span dir="ltr">${esc(x.o.phone)}</span></span></button>`).join('')}`}
+ LS.sort((a,b)=>b.m-a.m);
+ el.innerHTML=`<button class="obx" data-outx="1" aria-label="✕">✕</button>${LS.map(x=>`<button class="obr ${x.k}" data-open="${esc(x.o.id)}"><b dir="auto">📦 ${esc(itemsTxt(x.o))}</b><span>${t(x.k==='nt'?'outNt':'outOut')(x.m)} · <span dir="ltr">${esc(x.o.phone)}</span></span></button>`).join('')}`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-outx]')){outHide=now();document.getElementById('outbar')?.remove()}},true);
 setInterval(()=>{try{outCheck()}catch(_){}},30000);setTimeout(()=>{try{outCheck()}catch(_){}},4000);
 const seenNew=new Set();let lastSync=0,polling=false;
