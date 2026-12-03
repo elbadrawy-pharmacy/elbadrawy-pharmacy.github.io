@@ -244,6 +244,14 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 @media(max-width:600px){.board{grid-template-columns:1fr}}
 /* arrivals: each card only as tall as its items */
 .acards{align-items:start}
+
+/* arrivals: compact stacked cards */
+.acards{display:block;columns:300px;column-gap:12px}
+.acard{width:100%;break-inside:avoid;margin:0 0 12px;padding:10px;scroll-margin-top:60px}
+.acard .aage{margin:0 0 4px}
+.acard .arow{padding:6px 0;gap:4px 8px}
+.acard .arow .abtns .chip{min-height:30px;padding:4px 6px;font-size:12px}
+.acard .abtn{margin-top:6px;min-height:40px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -520,8 +528,8 @@ let arrOff=new Set();
 function arrGroups(){const g={};inBranch().filter(isOpen).forEach(o=>o.lines.forEach((l,i)=>{if(l.ord&&!l.at&&!l.na&&(l.name||l.img)){const c=l.co||'';(g[c]=g[c]||[]).push({o,l,i})}}));return Object.entries(g).sort((a,b)=>Math.min(...a[1].map(x=>x.l.ord))-Math.min(...b[1].map(x=>x.l.ord)))}
 function vArr(){
  const gs=arrGroups();
- return `<div class="card"><h2>${t('aH')}</h2><p class="sub" style="margin:0">${t('aS')}</p></div>`+(gs.length?`<div class="acards">${gs.map(([co,items])=>{const n=items.filter(x=>!arrOff.has(x.o.id+':'+x.i)).length;const oldest=Math.min(...items.map(x=>x.l.ord));const lt=(now()-oldest)/H>S.alertHours;
- return `<div class="acard ${lt?'late':''}"><div class="ahd"><b dir="auto">${esc(lab('companies',co)||t('noCo'))}</b><span class="acnt">${items.length}</span></div><small class="aage">${fmtAge((now()-oldest)/H)}</small>
+ return `<div class="card"><h2>${t('aH')}</h2><p class="sub" style="margin:0">${t('aS')}</p></div>`+(gs.length?`<div class="lanebar">${gs.map(([co,items])=>`<button class="chip has" data-acj="${esc(co||'none')}">${esc(lab('companies',co)||t('noCo'))} <i>${items.length}</i></button>`).join('')}</div><div class="acards">${gs.map(([co,items])=>{const n=items.filter(x=>!arrOff.has(x.o.id+':'+x.i)).length;const oldest=Math.min(...items.map(x=>x.l.ord));const lt=(now()-oldest)/H>S.alertHours;
+ return `<div id="ac-${esc(co||'none')}" class="acard ${lt?'late':''}"><div class="ahd"><b dir="auto">${esc(lab('companies',co)||t('noCo'))}</b><span class="acnt">${items.length}</span></div><small class="aage">${fmtAge((now()-oldest)/H)}</small>
  <div class="aitems">${items.map(({o,l,i})=>{const k=o.id+':'+i;return `<label class="arow"><input type="checkbox" data-ak="${esc(k)}" ${arrOff.has(k)?'':'checked'}><span dir="auto">${thumb(l)}<b>${esc(lnm(l))}</b>${l.rd?` <span class="pill">${rdL(l.rd)}</span>`:''}${prc(l)}<small dir="ltr">${phC(o.phone)}${branch==='all'?' · '+esc(lab('branches',o.branch)):''}${o.urgent?' · ❗':''}</small></span><span class="abtns"><button class="chip sm" data-anot="${esc(k)}">${t('aNot')}</button><button class="chip sm" data-aref="${esc(k)}">${t('aRef')}</button></span></label>`}).join('')}</div>
  <button class="btn p abtn" data-arrco="${esc(co)}" ${n?'':'disabled'}>${t('aBtn')(n)}</button></div>`}).join('')}</div>`:`<div class="card"><div class="empty">${t('aNone')}</div></div>`);
 }
@@ -964,6 +972,7 @@ document.addEventListener('click',async e=>{
   const c=structuredClone(og);if(isOwner){(c.docLog=c.docLog||[]).push({to:w.id,toName:w.name,from:og.doctor,fromName:og.dispatchedBy,st:og.status,at:now(),ok:true,dec:now()});c.doctor=w.id;c.dispatchedBy=w.name;delete c.docReq}else c.docReq={to:w.id,toName:w.name,from:og.doctor,fromName:og.dispatchedBy||docNm(og.doctor),st:og.status,at:now(),ask:1};
   closeSheet();await saveOrder(c);toast(t(isOwner?'drqDone':'drqSent'));return}
  if(b.dataset.drq&&isOwner){const[d,id]=b.dataset.drq.split(':');const o=structuredClone(orders.find(x=>x.id===id));if(!o?.docReq)return;const r=o.docReq;(o.docLog=o.docLog||[]).push({...r,ok:d==='ok',dec:now()});if(d==='ok'){o.doctor=r.to;o.dispatchedBy=r.toName}delete o.docReq;await saveOrder(o);toast(t(d==='ok'?'drqDone':'drqRej'));render();return}
+ if(b.dataset.acj){document.getElementById('ac-'+b.dataset.acj)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.lj){document.getElementById('ln-'+b.dataset.lj)?.scrollIntoView({behavior:'smooth',block:'start',inline:'start'});return}
  if(b.dataset.pna){const i=+b.dataset.pi;return asWho(obr(b.dataset.pna),()=>editLine(b.dataset.pna,i,l=>{l.naBy=who();l.na=now();l.pr=null;l.co='';l.ord=null;l.nt=null}))}
  if(b.dataset.ppr){const i=+b.dataset.pi;return asWho(obr(b.dataset.ppr),()=>editLine(b.dataset.ppr,i,(l,o)=>{const T=now();l.prBy=who();l.pr=T;l.nt=T;l.na=null;l.co='';l.ord=null;if(allPr(o)&&!o.status){if(o.otype==='price'){o.quotedAt=T;o.quotedBy=who()}else{o.status='priceOnly';o.doneAt=T;o.dispatchedBy=who()}}}))}
