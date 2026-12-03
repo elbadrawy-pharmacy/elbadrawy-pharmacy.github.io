@@ -241,7 +241,7 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 .board{transform:none;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));overflow:visible;scroll-snap-type:none;align-items:start}
 .board>.lane{transform:none}
 .lane{min-height:0}
-@media(max-width:600px){.board{grid-template-columns:1fr}.lane.is0{display:none}}
+@media(max-width:600px){.board{grid-template-columns:1fr}}
 /* arrivals: each card only as tall as its items */
 .acards{align-items:start}
 </style>
@@ -456,9 +456,11 @@ function vBoard(){
  const lateSup=open.filter(o=>kind(o)==='waiting'&&late(o)).length,lateOut=open.filter(o=>kind(o)==='arrived'&&late(o)).length;
  const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
  const kp=`<div class="kpis">${K(open.length,t('kOpen'))}${K(lateSup,t('kLateSup')(S.alertHours),lateSup?'hot':'')}${K(open.filter(o=>kind(o)==='arrived').length,t('kArr'),'or')}${K(lateOut,t('kLateOut')(S.waitMinutes),lateOut?'hot':'')}${K(due,t('kDue'),due?'hot':'')}${K(today,t('kToday'))}</div>`;
- const lanes=LANES.map(L=>{const list=open.filter(o=>laneOf(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>((a.area==='oct')-(b.area==='oct'))||(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
+ const FIX=['waiting','waitRest'],cnt0=L=>open.filter(o=>laneOf(o)===L).length;
+ const ORD=[...FIX,...LANES.filter(L=>!FIX.includes(L)&&cnt0(L)>0).sort((a,b)=>cnt0(b)-cnt0(a)||LANES.indexOf(a)-LANES.indexOf(b))];
+ const lanes=ORD.map(L=>{const list=open.filter(o=>laneOf(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>((a.area==='oct')-(b.area==='oct'))||(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
   return `<section id="ln-${L}" class="lane ${L==='arrived'?'hotlane':''} ${list.length?'':'is0'}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
- const cnts=LANES.map(L=>[L,open.filter(o=>laneOf(o)===L).length]);
+ const cnts=ORD.map(L=>[L,cnt0(L)]);
  const bar=`<div class="lanebar">${cnts.map(([L,n])=>`<button class="chip ${n?'has':''} ${L==='arrived'&&n?'hot':''}" data-lj="${L}">${t('l_'+L)} <i>${n}</i></button>`).join('')}</div>`;
  return (isOwner?drqCard():'')+kp+bar+`<div class="board">${lanes}</div>`;
 }
