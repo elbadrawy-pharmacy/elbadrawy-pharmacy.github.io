@@ -206,6 +206,16 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+
+/* purchasing rows: wrap nicely on any width */
+.prow:not(.done){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
+.prow:not(.done) .pname{flex:1 1 100%;font-weight:700;font-size:15px;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
+.prow:not(.done) .pco{flex:1 1 150px;min-width:130px;min-height:40px}
+.prow:not(.done) .rds{flex:none;display:inline-flex;gap:4px}
+.prow:not(.done) .chip{min-width:0;padding:6px 10px;font-size:13px;min-height:36px}
+.prow:not(.done) .nab,.prow:not(.done) .prb,.prow:not(.done) [data-psplit]{flex:none}
+@media(min-width:900px){.prow:not(.done) .pname{flex:1 1 28%}}
+@media(max-width:600px){.prow:not(.done) .rds{flex:1 1 100%}.prow:not(.done) .rds .chip{flex:1}.prow:not(.done) .pco{flex:1 1 100%}.prow:not(.done) .prb .lbl{display:inline}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
