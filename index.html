@@ -232,7 +232,7 @@ details summary{cursor:pointer;font-weight:700;font-family:var(--fh);min-height:
 .lanebar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;position:sticky;top:var(--toph,0px);z-index:15;background:var(--bg,#f3f4f8)}
 .lanebar .chip{white-space:nowrap;flex:none;font-size:13px;opacity:.55}
 .lanebar .chip.has{opacity:1;font-weight:700}
-.lanebar .chip.hot{background:var(--or,#f39c12);color:#fff;border-color:transparent}
+.lanebar .chip.sel{opacity:1;font-weight:700;outline:3px solid #16a34a;outline-offset:1px}.lanebar .chip.hot{background:var(--or,#f39c12);color:#fff;border-color:transparent}
 .lanebar .chip i{font-style:normal;background:rgba(0,0,0,.08);border-radius:10px;padding:0 7px;margin-inline-start:4px}
 .lane{scroll-margin-top:60px}
 .lane.is0{min-height:0}
@@ -380,7 +380,7 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const dueNow=o=>ST[o.status]?.k==='postponed'&&o.due&&o.due<=todayStr();
 let CURW='';const who=()=>CURW||myName||(me?.email||'').split('@')[0];
 const dnorm=x=>String(x||'').replace(/^(د\.?|دكتور|dr\.?)\s*/i,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim().toLowerCase();
-function pickWho(br,force){if(isOwner&&!force)return Promise.resolve({id:'',name:myName||'owner'});if(document.getElementById('whoov'))return Promise.resolve(null);return new Promise(res=>{
+function pickWho(br,force){if(!force)return Promise.resolve(isOwner?{id:'',name:myName||'owner'}:{id:myDoctor||'',name:myDoctor?docNm(myDoctor):(myName||(me?.email||'').split('@')[0])});if(document.getElementById('whoov'))return Promise.resolve(null);return new Promise(res=>{
  const docs=br&&br!=='all'?S.doctors.filter(d=>!d.branch||d.branch===br):S.doctors;const ov=document.createElement('div');ov.id='whoov';
  ov.innerHTML=`<div class="whobox"><h3>${t('whoQ')}</h3><input class="in" id="whoIn" dir="auto" autocomplete="off" placeholder="${t('whoPh')}"><div class="wholist"></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" data-whox="1">${t('cancel')}</button></div></div>`;
  document.body.appendChild(ov);const inp=ov.querySelector('#whoIn'),box=ov.querySelector('.wholist');let hits=[];
@@ -445,7 +445,7 @@ function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('on');c
 /* ---------- views ---------- */
 const haveMine=(o,l)=>{if(!l.have||l.haveAck||!l.haveFor||isOwner||l.haveDev===DEV||l.haveBy===myName)return false;const myN=myDoctor?docNm(myDoctor):'';if(myN||myName&&S.doctors.some(d=>lab('doctors',d.id)===myName))return l.haveFor===myN||l.haveFor===myName;return !myBranch||o.branch===myBranch};
 const haveList=()=>{const r=[];orders.forEach(o=>o.lines.forEach((l,i)=>{if(haveMine(o,l))r.push({o,l,i})}));return r};
-let haveRang=new Set();
+let haveRang=new Set(),BF=0;
 function haveCheck(){const L=haveList();let ov=document.getElementById('haveov');if(!L.length){ov?.remove();return}
  const nw=L.filter(x=>!haveRang.has(x.o.id+':'+x.i));if(nw.length){nw.forEach(x=>haveRang.add(x.o.id+':'+x.i));evAlarm('miss',t('haveNT'),nw.map(x=>x.l.haveFor+' · '+lnm(x.l)).join('، '),'have')}
  const names=[...new Set(L.map(x=>x.l.haveFor))];
@@ -460,7 +460,7 @@ function render(){
  const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';
  $('#bName').textContent=t('brand');$('#bSub').textContent=t('app');$('#langBtn').textContent=t('other');$('#newBtn').textContent=t('newO');
  if(myBranch&&!isOwner)branch=myBranch;
- haveCheck();
+ haveCheck();if(view!=='board')BF=0;
  if(!(branch==='all'&&isOwner)&&!S.branches.some(b=>b.id===branch))branch=S.branches[0]?.id;
  const brs=myBranch&&!isOwner?S.branches.filter(b=>b.id===myBranch):S.branches;
  $('#branch').innerHTML=(isOwner?`<option value="all" ${branch==='all'?'selected':''}>${t('allBr')}</option>`:'')+brs.map(b=>`<option value="${esc(b.id)}" ${b.id===branch?'selected':''}>${esc(nm(b))}</option>`).join('');
@@ -494,13 +494,13 @@ function vBoard(){
  const lateSup=open.filter(o=>kind(o)==='waiting'&&late(o)).length,lateOut=open.filter(o=>kind(o)==='arrived'&&late(o)).length;
  const K=(n,l,c='')=>`<div class="kpi ${c}"><b>${n}</b><span>${l}</span></div>`,due=open.filter(dueNow).length;
  const kp=`<div class="kpis">${K(open.length,t('kOpen'))}${K(lateSup,t('kLateSup')(S.alertHours),lateSup?'hot':'')}${K(open.filter(o=>kind(o)==='arrived').length,t('kArr'),'or')}${K(lateOut,t('kLateOut')(S.waitMinutes),lateOut?'hot':'')}${K(due,t('kDue'),due?'hot':'')}${K(today,t('kToday'))}</div>`;
- const FIX=['waiting','waitRest'],cnt0=L=>open.filter(o=>laneOf(o)===L).length;
+ const FIX=['waiting','waitRest','arrived'],cnt0=L=>open.filter(o=>laneOf(o)===L).length;
  const ORD=[...FIX,...LANES.filter(L=>!FIX.includes(L)&&L!=='quoted'&&cnt0(L)>0).sort((a,b)=>cnt0(b)-cnt0(a)||LANES.indexOf(a)-LANES.indexOf(b)),...(cnt0('quoted')>0?['quoted']:[])];
  const lanes=ORD.map(L=>{const list=open.filter(o=>laneOf(o)===L).sort(L==='postponed'?(a,b)=>(a.due||'9').localeCompare(b.due||'9'):(a,b)=>((a.area==='oct')-(b.area==='oct'))||(b.urgent-a.urgent)||(a.createdAt-b.createdAt));
   return `<section id="ln-${L}" class="lane ${L==='arrived'?'hotlane':''} ${list.length?'':'is0'}"><h3>${t('l_'+L)}<i>${list.length}</i></h3><p class="hint">${t('h_'+L)}</p>${list.map(ticket).join('')||`<div class="empty">${t('nothing')}</div>`}</section>`}).join('');
  const cnts=ORD.map(L=>[L,cnt0(L)]);
- const bar=`<div class="lanebar">${cnts.map(([L,n])=>`<button class="chip ${n?'has':''} ${L==='arrived'&&n?'hot':''}" data-lj="${L}">${t('l_'+L)} <i>${n}</i></button>`).join('')}</div>`;
- setTimeout(setTopH,0);
+ const bar=`<div class="lanebar">${cnts.map(([L,n])=>`<button class="chip ${n?'has':''} ${L==='arrived'&&n?'hot':''} ${L==='arrived'?'sel':''}" data-lj="${L}">${t('l_'+L)} <i>${n}</i></button>`).join('')}</div>`;
+ setTimeout(()=>{setTopH();if(!BF){BF=1;const el=document.getElementById('ln-arrived'),bd=el?.closest('.board');if(bd){const br=bd.getBoundingClientRect(),er=el.getBoundingClientRect();bd.scrollLeft+=(er.left+er.width/2)-(br.left+br.width/2)}const lb=document.querySelector('.lanebar'),sc=lb?.querySelector('.sel');if(lb&&sc){const a=lb.getBoundingClientRect(),c=sc.getBoundingClientRect();lb.scrollLeft+=(c.left+c.width/2)-(a.left+a.width/2)}}},0);
  return (isOwner?drqCard():'')+kp+bar+`<div class="board">${lanes}</div>`;
 }
 function vOrders(){
@@ -940,7 +940,7 @@ async function commit(){
  o._err=E;
  if(Object.keys(E).length){drawSheet();toast(t('eFix'));document.querySelector('#sheet .f.bad')?.scrollIntoView({block:'center'});return}
  const OG=o._orig||{},locked=!isOwner&&DISPS.includes(OG.status)&&!!OG.doctor;let reqSent=false;
- if(!o._new&&(OG.status||'')!==o.status){const w=await pickWho(o.branch);if(!w)return;CURW=w.name;o.stAt=now();o.lastBy={n:w.name,s:o.status,at:now()};
+ if(!o._new&&(OG.status||'')!==o.status){const w=await pickWho(o.branch,o.status==='full');if(!w)return;CURW=w.name;o.stAt=now();o.lastBy={n:w.name,s:o.status,at:now()};
   if(st.needDoc&&w.id){if(locked&&w.id!==OG.doctor){o.docReq={to:w.id,toName:w.name,from:OG.doctor,fromName:OG.dispatchedBy||docNm(OG.doctor),st:o.status,at:now()};reqSent=true}else if(!locked)o.doctor=w.id}}
  if(o.status==='full'||o.status==='other')o.lines.forEach(l=>{if(!l.at)l.at=now()});
  o.lines.forEach(l=>{if(l.at&&!l.ord)l.ord=l.at});
