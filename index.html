@@ -318,7 +318,7 @@ en:{purchasing:'Purchasing',returns:'Returns report',rtH:'Needs a decision: retu
  fLines:'Items',itPh:'Item, e.g. 2× Lyxora cream',addLine:'+ Another item',lnArr:'✓ Arrived',lnWait:'Not yet',rmLine:'Remove item',
  prio:'Priority',normal:'Normal',moreQ:'More of this order still to place?',no:'No',yes:'Yes',waL:'WhatsApp line',main:'Main',complaints:'Complaints',
  notOrd:'Supplier — not ordered yet',fSt:'Order status',openNo:'Open — no outcome yet',fDoc:'Dispatched by',chDoc:'Choose doctor',fMiss:'Missing item(s)',fRe:'Reason',chRe:'Choose reason',notes:'Notes',del:'Delete',sure:'Tap again to delete',cancel:'Cancel',addO:'Add order',save:'Save',
- ePhone:'A valid mobile is required: 11 digits starting with 010/011/012/015, or an international number starting with + or 00.',eMore:'Choose Yes or No.',eItems:'Write at least one item.',eDoc:'Who dispatched it?',eMiss:'Which item is missing?',eRe:'Pick a reason',eFix:'Fix the highlighted fields',
+ ePhone:'Enter a valid mobile (11 digits starting 010/011/012/015), an international number starting with + or 00, or a WhatsApp username like @name.',eMore:'Choose Yes or No.',eItems:'Write at least one item.',eDoc:'Who dispatched it?',eMiss:'Which item is missing?',eRe:'Pick a reason',eFix:'Fix the highlighted fields',
  tAdded:'Order added',tSaved:'Saved',tDel:'Deleted',tArr:'Marked as arrived',tFill:'Fill in the highlighted field, then Save',keepOne:'Keep at least one',
  nLoad:'Loading orders…',nFail:'Orders couldn’t be loaded — reopen the app.',tNet:'Couldn’t save — check your connection',tOwner:'Only the owner can do this',tSet:'Couldn’t save settings',
  gS:'Sign in to continue',email:'Email',pass:'Password',signin:'Sign in',badLogin:'Wrong email or password',acct:'Account',signedAs:'Signed in as',owner:'Owner',staff:'Staff',signout:'Sign out',ownerOnly:'Only the owner can edit these lists.',noCfg:'App not configured yet — config.js is missing the Supabase keys.',install:'Install on this device',installHint:'On iPhone: Share → Add to Home Screen.'},
@@ -345,7 +345,7 @@ ar:{purchasing:'المشتريات',returns:'تقرير المرتجعات',rtH:
  fLines:'الأصناف',itPh:'الصنف، مثال: ٢ ليكسورا كريم',addLine:'+ صنف تاني',lnArr:'✓ وصل',lnWait:'لسه',rmLine:'شيل الصنف',
  prio:'الأولوية',normal:'عادي',moreQ:'فيه باقي أوردر لسه هيتطلب؟',no:'لا',yes:'أه',waL:'رقم الواتس',main:'الرئيسي',complaints:'الشكاوى',
  notOrd:'الشركة — لسه ماتطلبش',fSt:'حالة الأوردر',openNo:'مفتوح — لسه مفيش نتيجة',fDoc:'الدكتور اللي خرّجه',chDoc:'اختار الدكتور',fMiss:'الصنف الناقص',fRe:'السبب',chRe:'اختار السبب',notes:'ملاحظات',del:'مسح',sure:'دوس تاني للتأكيد',cancel:'رجوع',addO:'ضيف الأوردر',save:'حفظ',
- ePhone:'لازم رقم موبايل صح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015، أو رقم دولي يبدأ بـ + أو 00.',eMore:'اختار أه أو لا.',eItems:'اكتب صنف واحد على الأقل.',eDoc:'مين خرّجه؟',eMiss:'إيه الصنف الناقص؟',eRe:'اختار السبب',eFix:'كمّل الخانات اللي باللون الأحمر',
+ ePhone:'اكتب رقم موبايل صح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)، أو رقم دولي يبدأ بـ + أو 00، أو يوزر نيم واتساب زي @name.',eMore:'اختار أه أو لا.',eItems:'اكتب صنف واحد على الأقل.',eDoc:'مين خرّجه؟',eMiss:'إيه الصنف الناقص؟',eRe:'اختار السبب',eFix:'كمّل الخانات اللي باللون الأحمر',
  tAdded:'الأوردر اتضاف',tSaved:'اتحفظ',tDel:'اتمسح',tArr:'اتسجل إنه وصل',tFill:'كمّل الخانة المطلوبة وبعدين احفظ',keepOne:'لازم يفضل واحد على الأقل',
  nLoad:'بيحمّل الأوردرات…',nFail:'الأوردرات ماتحمّلتش — افتح الأبليكشن تاني.',tNet:'ماتحفظش — اتأكد من النت',tOwner:'صاحب الصيدلية بس اللي يعمل كده',tSet:'الإعدادات ماتحفظتش',
  gS:'سجّل دخول عشان تكمّل',email:'الإيميل',pass:'الباسورد',signin:'دخول',badLogin:'الإيميل أو الباسورد غلط',acct:'الحساب',signedAs:'داخل بـ',owner:'صاحب الصيدلية',staff:'موظف',signout:'خروج',ownerOnly:'صاحب الصيدلية بس اللي يعدّل القوايم دي.',noCfg:'الأبليكشن لسه متظبطش — مفاتيح Supabase مش موجودة في config.js.',install:'ثبّته على الجهاز ده',installHint:'على الآيفون: مشاركة ← إضافة إلى الشاشة الرئيسية.'}};
@@ -419,10 +419,11 @@ const fmtDT=x=>x?new Date(x).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB
 const inBranch=()=>branch==='all'?orders:orders.filter(o=>o.branch===branch);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const f1=v=>v==null?'—':v.toFixed(1);
-const normPhone=p=>{const r=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();const intl=/^(\+|00)/.test(r);let d=r.replace(/\D/g,'');if(intl){d=d.replace(/^00/,'');if(/^201\d{9}$/.test(d))return '0'+d.slice(2);return d?'+'+d:''}return d.replace(/^20(?=1\d{9}$)/,'0')};
+const normPhone=p=>{const r=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(/[a-z]/i.test(r)){const u=r.replace(/^(https?:\/\/)?(wa\.me\/)?/i,'').replace(/[\s@]/g,'').toLowerCase();return u?'@'+u:''}const intl=/^(\+|00)/.test(r);let d=r.replace(/\D/g,'');if(intl){d=d.replace(/^00/,'');if(/^201\d{9}$/.test(d))return '0'+d.slice(2);return d?'+'+d:''}return d.replace(/^20(?=1\d{9}$)/,'0')};
 const phC=p=>`<span class="cph" dir="ltr" data-copy="${esc(p)}">${esc(p)}</span>`;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;e.preventDefault();e.stopPropagation();const v=c.dataset.copy;(navigator.clipboard?.writeText(v)||Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()});c.classList.add('copied');setTimeout(()=>c.classList.remove('copied'),900);toast(t('copiedPh')+' '+v)},true);
-const okPhone=p=>/^01[0125]\d{8}$/.test(p)||/^\+[1-9]\d{7,14}$/.test(p);
+const isUser=p=>String(p||'').startsWith('@');
+const okPhone=p=>/^01[0125]\d{8}$/.test(p)||/^\+[1-9]\d{7,14}$/.test(p)||(/^@[a-z0-9._]{3,35}$/.test(p)&&/[a-z]/.test(p));
 const waNum=p=>String(p).startsWith('+')?String(p).slice(1):'2'+p;
 const itemsTxt=o=>o.lines.map(lnm).filter(Boolean).join('، ');
 const supTxt=o=>[...new Set(o.lines.map(l=>lab('companies',l.co)).filter(Boolean))].join('، ');
@@ -582,9 +583,9 @@ let pmOpen='';
 const isMob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const oldWin=/Windows NT (5|6)\./.test(navigator.userAgent);
 let WAM=localStorage.getItem('od_wam')||(isMob?'web':'auto');
-const waU=(ph,txt)=>WAM!=='web'&&!isMob?`whatsapp://send?phone=${waNum(ph)}${txt!=null?'&text='+encodeURIComponent(txt):''}`:isMob?`https://wa.me/${waNum(ph)}${txt!=null?'?text='+encodeURIComponent(txt):''}`:`https://web.whatsapp.com/send?phone=${waNum(ph)}${txt!=null?'&text='+encodeURIComponent(txt):''}`;
+const waU=(ph,txt)=>isUser(ph)?`https://wa.me/${String(ph).slice(1)}${txt!=null?'?text='+encodeURIComponent(txt):''}`:WAM!=='web'&&!isMob?`whatsapp://send?phone=${waNum(ph)}${txt!=null?'&text='+encodeURIComponent(txt):''}`:isMob?`https://wa.me/${waNum(ph)}${txt!=null?'?text='+encodeURIComponent(txt):''}`:`https://web.whatsapp.com/send?phone=${waNum(ph)}${txt!=null?'&text='+encodeURIComponent(txt):''}`;
 const waWeb=u=>{const q=new URLSearchParams(u.split('?')[1]||'');return `https://web.whatsapp.com/send?phone=${q.get('phone')||''}${q.has('text')?'&text='+encodeURIComponent(q.get('text')):''}`};
-function waOpen(u){if(WAM==='auto'&&localStorage.getItem('od_wa_has')==='0'){window.open(waWeb(u),'odwa');return}
+function waOpen(u){if(/^https:\/\/wa\.me\//.test(u)&&!isMob){window.open(u,'odwa');return}if(WAM==='auto'&&localStorage.getItem('od_wa_has')==='0'){window.open(waWeb(u),'odwa');return}
  if(WAM!=='auto'){location.href=u;return}
  let left=false;const off=()=>{left=true};window.addEventListener('blur',off,{once:true});document.addEventListener('visibilitychange',off,{once:true});
  location.href=u;setTimeout(()=>{window.removeEventListener('blur',off);document.removeEventListener('visibilitychange',off);try{localStorage.setItem('od_wa_has',left?'1':'0')}catch(_){}if(!left)window.open(waWeb(u),'odwa')},2500)}
@@ -948,7 +949,7 @@ function drawSheet(){
   <div class="f ${st.needMiss?'':'hide'} ${E.miss?'bad':''}"><label for="fMiss">${t('fMiss')} *</label><input class="in" id="fMiss" dir="auto" value="${esc(o.missing)}"><small class="err">${E.miss?t('eMiss'):''}</small></div>
  <div class="f ${ST[o.status]?.k==='postponed'?'':'hide'} ${E.due?'bad':''}"><label for="fDue">${t('fDue')} *</label><input class="in" type="date" id="fDue" value="${esc(o.due||'')}" min="${todayStr()}"> <input class="in" type="time" id="fDueT" value="${esc(o.dueT||'')}" style="max-width:130px" title="${t('dueTL')}"><small class="phint">${t('dueTL')}</small><small class="err">${E.due?t('eDue'):''}</small></div>
  <div class="f ${st.needReason?'':'hide'} ${E.re?'bad':''}"><label for="fRe">${t('fRe')} *</label><select class="in" id="fRe">${opt('reasons',o.reason,t('chRe'))}</select><small class="err">${E.re?t('eRe'):''}</small></div>`}
- <div class="f ${E.phone?'bad':''}"><label for="fPhone">${t('fPhone')} *</label><input class="in" id="fPhone" inputmode="tel" dir="ltr" value="${esc(o.phone)}" placeholder="01xxxxxxxxx / +966…" maxlength="20">
+ <div class="f ${E.phone?'bad':''}"><label for="fPhone">${t('fPhone')} *</label><input class="in" id="fPhone" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" value="${esc(o.phone)}" placeholder="01xxxxxxxxx / +966… / @username" maxlength="45">
   <small class="err" id="ePhone">${E.phone?t('ePhone'):''}</small><small id="phHint">${esc(phHint(o.phone,o.id))}</small>${histBlock(o)}${wa?` <small><a href="${wa}" target="_blank" rel="noopener">${t('wa')}</a></small>`:''}</div>
  ${o._new&&branch==='all'?`<div class="f ${E.br?'bad':''}"><label for="fBr">${t('fBr')} *</label><select class="in" id="fBr">${opt('branches',o.branch&&o.branch!=='all'?o.branch:'',t('eBr'))}</select><small class="err">${E.br?t('eBr'):''}</small></div>`:''}
  <div class="f ${E.items?'bad':''}"><label>${t('fLines')} *</label><small class="phint">${t('pasteHint')}</small>${lines}<button class="chip addl" data-act="addline">${t('addLine')}</button><small class="err">${E.items?t('eItems'):''}</small></div>
