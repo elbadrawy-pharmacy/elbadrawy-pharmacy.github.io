@@ -469,8 +469,9 @@ function note(s){$('#note').textContent=s||''}
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2000)}
 
 /* ---------- views ---------- */
-const haveMine=(o,l)=>{if(!l.have||l.haveAck||!l.haveFor||isOwner||l.haveDev===DEV||l.haveBy===myName)return false;const myN=myDoctor?docNm(myDoctor):'';if(myN||myName&&S.doctors.some(d=>lab('doctors',d.id)===myName))return l.haveFor===myN||l.haveFor===myName;return !myBranch||o.branch===myBranch};
-const oeMine=(o,l)=>{if(!l.oe||l.oeAck||!l.oeFor||isOwner||l.oeDev===DEV||l.oeBy===myName)return false;const myN=myDoctor?docNm(myDoctor):'';if(myN||myName&&S.doctors.some(d=>lab('doctors',d.id)===myName))return l.oeFor===myN||l.oeFor===myName;return !myBranch||o.branch===myBranch};
+const isDocN=n=>S.doctors.some(d=>docNm(d.id)===n);
+const haveMine=(o,l)=>{if(!l.have||l.haveAck||!l.haveFor||!isDocN(l.haveFor)||isOwner||l.haveDev===DEV||l.haveBy===myName)return false;const myN=myDoctor?docNm(myDoctor):'';if(myN||myName&&S.doctors.some(d=>lab('doctors',d.id)===myName))return l.haveFor===myN||l.haveFor===myName;return !myBranch||o.branch===myBranch};
+const oeMine=(o,l)=>{if(!l.oe||l.oeAck||!l.oeFor||!isDocN(l.oeFor)||isOwner||l.oeDev===DEV||l.oeBy===myName)return false;const myN=myDoctor?docNm(myDoctor):'';if(myN||myName&&S.doctors.some(d=>lab('doctors',d.id)===myName))return l.oeFor===myN||l.oeFor===myName;return !myBranch||o.branch===myBranch};
 const oeList=()=>{const r=[];orders.forEach(o=>o.lines.forEach((l,i)=>{if(oeMine(o,l))r.push({o,l,i})}));return r};
 const haveList=()=>{const r=[];orders.forEach(o=>o.lines.forEach((l,i)=>{if(haveMine(o,l))r.push({o,l,i})}));return r};
 let haveRang=new Set(),BF=0;
@@ -1044,7 +1045,7 @@ async function commit(){
  o.lines.forEach(l=>{if(l.at&&!l.ord)l.ord=l.at});
  if(o.status&&(kind(o)==='done'||o.status==='partial')){if(!o.doneAt)o.doneAt=now()}else o.doneAt=null;
  const DISP=['full','partial','other','restOut'];
- if(o._new){o.createdBy=who();o.dev=DEV}
+ if(o._new){let cb=who();if(!isOwner&&!myDoctor){const w=await pickWho(o.branch,true);if(!w)return;cb=w.name}o.createdBy=cb;o.dev=DEV}
  if(locked){o.doctor=OG.doctor;o.dispatchedBy=OG.dispatchedBy}
  else if(DISP.includes(o.status)){if((OG.status||'')!==o.status||!o.dispatchedBy)o.dispatchedBy=who()}else o.dispatchedBy='';
  delete o._orig;delete o._hist;
